@@ -3,13 +3,17 @@ import type { Booking, MeCoinCheckout } from "@prisma/client";
 import { prisma } from "@/server/db";
 import type { Actor } from "@/server/auth";
 import { DomainError, invariant } from "@/server/errors";
-import { meCoinClient, type MeCoinPayment } from "@/server/me-coin";
+import {
+  assertMeCoinAmount,
+  meCoinCheckoutWindowMs,
+  meCoinClient,
+  type MeCoinPayment,
+} from "@/server/me-coin";
 import { ownedBooking } from "./booking";
 import { moveInventory } from "./inventory";
 import { issueTickets } from "./ticket";
 import { transaction } from "./transaction";
 
-const checkoutWindow = 35 * 60_000;
 const paymentKey = (bookingId: string) => `oneventone:${bookingId}`;
 const cancelWindow = 5 * 60_000;
 
@@ -64,14 +68,9 @@ export async function openMeCoinCheckout(actor: Actor, bookingId: string) {
       "HOLD_EXPIRED",
       "หมดเวลาจอง กรุณาเลือกที่นั่งใหม่",
     );
-    invariant(
-      booking.totalSatang >= 1000 && booking.totalSatang <= 99_999_999,
-      "VALIDATION_ERROR",
-      "ยอดชำระอยู่นอกช่วงที่ Me-Coin รองรับ",
-      422,
-    );
+    assertMeCoinAmount(booking.totalSatang);
     const expiresAt = new Date(
-      Math.floor((now.getTime() + checkoutWindow) / 1000) * 1000,
+      Math.floor((now.getTime() + meCoinCheckoutWindowMs) / 1000) * 1000,
     );
     const event = await tx.event.findUniqueOrThrow({
       where: { id: booking.eventId },
