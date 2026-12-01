@@ -1031,7 +1031,7 @@ test(
       },
     );
     await t.test(
-      "Me-Coin holds inventory until a verified test payment and issues tickets once",
+      "Me-Coin reserves payable bookings and issues tickets once after verification",
       async (testContext) => {
         const settings = {
           ME_COIN_MODE: "sandbox",
@@ -1050,17 +1050,69 @@ test(
             else process.env[name] = value;
           }
         });
+        const requestTable = (event: Awaited<ReturnType<typeof fixture>>) =>
+          createBooking(
+            customer,
+            {
+              eventId: event.event.id,
+              items: [{ unitId: event.table.id, quantity: 1 }],
+            },
+            key(),
+          );
+        const assertNoHold = async (
+          event: Awaited<ReturnType<typeof fixture>>,
+        ) => {
+          const inventory = await prisma.unitInventory.findUniqueOrThrow({
+            where: {
+              eventId_unitId: { eventId: event.event.id, unitId: event.table.id },
+            },
+          });
+          assert.equal(inventory.status, "AVAILABLE");
+          assert.equal(
+            await prisma.booking.count({ where: { eventId: event.event.id } }),
+            0,
+          );
+        };
+        const priceFixture = await fixture();
+        for (const priceSatang of [999, 100_000_000]) {
+          await prisma.bookableUnit.update({
+            where: { id: priceFixture.table.id },
+            data: { priceSatang },
+          });
+          await assert.rejects(
+            requestTable(priceFixture),
+            isError("VALIDATION_ERROR"),
+          );
+          await assertNoHold(priceFixture);
+        }
+        const cutoffFixture = await fixture();
+        const setEventEnd = (minutes: number) => {
+          const endsAt = new Date(Date.now() + minutes * 60_000);
+          return prisma.event.update({
+            where: { id: cutoffFixture.event.id },
+            data: {
+              startsAt: new Date(Date.now() - 60_000),
+              endsAt,
+              saleEndsAt: endsAt,
+            },
+          });
+        };
+        await setEventEnd(34);
+        await assert.rejects(
+          requestTable(cutoffFixture),
+          isError("EVENT_NOT_ON_SALE"),
+        );
+        await assertNoHold(cutoffFixture);
+        const { endsAt } = await setEventEnd(37);
+        const nearClose = await requestTable(cutoffFixture);
+        assert.equal(
+          String(nearClose.holdExpiresAt),
+          new Date(endsAt.getTime() - 35 * 60_000).toISOString(),
+        );
         const { openMeCoinCheckout, reconcileMeCoinCheckouts } =
           await import("../src/server/services/me-coin-checkout");
         const event = await fixture();
-        const booking = await createBooking(
-          customer,
-          {
-            eventId: event.event.id,
-            items: [{ unitId: event.table.id, quantity: 1 }],
-          },
-          key(),
-        );
+        const booking = await requestTable(event);
         assert.equal(
           (booking.snapshot as { paymentMode: string }).paymentMode,
           "ME_COIN",

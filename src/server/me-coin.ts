@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { invariant } from "@/server/errors";
 
 const paymentSchema = z.object({
   reference: z.string().regex(/^PAY_[A-Z0-9_]{5,100}$/),
@@ -12,6 +13,17 @@ const paymentSchema = z.object({
   expiresAt: z.iso.datetime(),
   completedAt: z.iso.datetime().nullable(),
 });
+
+export const meCoinCheckoutWindowMs = 35 * 60_000;
+
+export function assertMeCoinAmount(totalSatang: number) {
+  invariant(
+    totalSatang >= 1_000 && totalSatang <= 99_999_999,
+    "VALIDATION_ERROR",
+    "ยอดชำระผ่าน Me-Coin ต้องอยู่ระหว่าง 10 ถึง 999,999.99 บาท",
+    422,
+  );
+}
 
 export function meCoinMode() {
   const mode = process.env.ME_COIN_MODE;

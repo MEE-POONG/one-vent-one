@@ -9,7 +9,11 @@ import type { ActionInput, CreateBookingInput } from "@/shared/booking";
 import { idempotent } from "./idempotency";
 import { transaction, type Tx } from "./transaction";
 import { moveInventory } from "./inventory";
-import { meCoinMode } from "@/server/me-coin";
+import {
+  assertMeCoinAmount,
+  meCoinCheckoutWindowMs,
+  meCoinMode,
+} from "@/server/me-coin";
 
 export const bookingInclude = {
   items: true,
@@ -85,6 +89,18 @@ export async function createBooking(
       event.publishedLayoutVersionId,
       "EVENT_NOT_ON_SALE",
       "งานนี้ยังไม่เผยแพร่ผัง",
+    );
+    const paymentMode = meCoinMode();
+    const holdDeadline = now.getTime() + 5 * 60_000;
+    const holdExpiresAt = new Date(
+      paymentMode
+        ? Math.min(holdDeadline, event.endsAt.getTime() - meCoinCheckoutWindowMs)
+        : holdDeadline,
+    );
+    invariant(
+      holdExpiresAt > now,
+      "EVENT_NOT_ON_SALE",
+      "งานนี้ปิดรับชำระเงินออนไลน์แล้ว",
     );
     // Write fence serializes the sale against close/cancel and price/layout edits.
     const saleFence = await tx.event.updateMany({
@@ -229,8 +245,7 @@ export async function createBooking(
       "รายการจองเกินจำนวนหรือวงเงินที่อนุญาต",
       422,
     );
-    const holdExpiresAt = new Date(now.getTime() + 5 * 60_000);
-    const paymentMode = meCoinMode();
+    if (paymentMode) assertMeCoinAmount(totalSatang);
     const booking = await tx.booking.create({
       data: {
         bookingNumber: `MKB-${randomBytes(5).toString("hex").toUpperCase()}`,
