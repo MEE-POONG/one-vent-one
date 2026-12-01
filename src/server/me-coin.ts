@@ -92,6 +92,7 @@ export function meCoinClient() {
       ) {
         throw new Error("Me-Coin service does not match this deployment");
       }
+      await request("/checkout-sessions/by-idempotency/oneventone:readiness-probe");
     },
     async create(key: string, body: object) {
       return paymentSchema.parse(

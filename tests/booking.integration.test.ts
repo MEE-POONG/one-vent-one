@@ -1084,7 +1084,10 @@ test(
                 scopes: ["service:read", "payments:create", "payments:read"],
               });
             }
-            if (url.pathname.endsWith("/checkout-sessions")) {
+            if (url.pathname.endsWith("/oneventone:readiness-probe")) {
+            return Response.json({ code: "PAYMENT_NOT_FOUND" }, { status: 404 });
+          }
+          if (url.pathname.endsWith("/checkout-sessions")) {
               created++;
               const body = JSON.parse(String(init?.body));
               assert.equal(body.externalReference, booking.id);
