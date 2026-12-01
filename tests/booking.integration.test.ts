@@ -287,8 +287,10 @@ test(
         assert.ok(results.every((result) => result.status === "CONFIRMED"));
         assert.equal(results[0].verifiedAmountSatang, 0);
         assert.equal(results[0].payments.length, 0);
+        const passes = (await getTickets(customer, booking.id)).tickets;
+        assert.equal(passes.length, 2);
         assert.equal(
-          (await getTickets(customer, booking.id)).tickets.length,
+          passes.reduce((total, pass) => total + pass.totalAdmissions, 0),
           6,
         );
         assert.equal(
@@ -701,7 +703,7 @@ test(
       },
     );
     await t.test(
-      "approval creates four table tickets once; concurrent check-in admits once",
+      "approval issues one four-person table pass and check-in enforces its capacity",
       async () => {
         const f = await fixture();
         const { booking } = await pendingReview(f);
@@ -709,7 +711,8 @@ test(
         await approve(booking, approvalKey);
         await approve(booking, approvalKey);
         const tickets = (await getTickets(customer, booking.id)).tickets;
-        assert.equal(tickets.length, 4);
+        assert.equal(tickets.length, 1);
+        assert.equal(tickets[0].totalAdmissions, 4);
         assert.equal(
           (await getTickets(customer, booking.id)).tickets[0].token,
           tickets[0].token,
@@ -721,26 +724,24 @@ test(
           1,
         );
         const gate = staff;
+        const retryKey = key();
+        const input = { eventId: f.event.id, token: tickets[0].token! };
+        const first = await checkIn(gate, input, retryKey);
+        assert.deepEqual(await checkIn(gate, input, retryKey), first);
+        assert.equal(first.checkedInCount, 1);
         const results = await Promise.allSettled(
-          Array.from({ length: 8 }, () =>
-            checkIn(
-              gate,
-              { eventId: f.event.id, token: tickets[0].token! },
-              key(),
-            ),
-          ),
+          Array.from({ length: 8 }, () => checkIn(gate, input, key())),
         );
-        assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+        assert.equal(
+          results.filter((result) => result.status === "fulfilled").length,
+          3,
+        );
         assert.equal(
           await prisma.checkInLog.count({
             where: { ticketId: tickets[0].id, result: "ACCEPTED" },
           }),
-          1,
+          4,
         );
-        const retryKey = key();
-        const input = { eventId: f.event.id, token: tickets[1].token! };
-        const first = await checkIn(gate, input, retryKey);
-        assert.deepEqual(await checkIn(gate, input, retryKey), first);
       },
     );
     await t.test(
@@ -763,7 +764,7 @@ test(
         assert.ok(["CONFIRMED", "REJECTED"].includes(current.status));
         assert.equal(
           await prisma.ticket.count({ where: { bookingId: booking.id } }),
-          current.status === "CONFIRMED" ? 4 : 0,
+          current.status === "CONFIRMED" ? current.items.length : 0,
         );
       },
     );
@@ -819,7 +820,7 @@ test(
           await prisma.ticket.count({
             where: { bookingId: booking.id, status: "REVOKED" },
           }),
-          4,
+          1,
         );
         assert.equal(
           (
@@ -949,7 +950,11 @@ test(
         assert.equal(pool.held, 0);
         booking = await approve(booking);
         const tickets = (await getTickets(customer, booking.id)).tickets;
-        assert.equal(tickets.length, 4);
+        assert.equal(tickets.length, 3);
+        assert.equal(
+          tickets.reduce((total, ticket) => total + ticket.totalAdmissions, 0),
+          4,
+        );
         pool = await prisma.capacityPool.findUniqueOrThrow({
           where: { id: f.pool.id },
         });
@@ -1085,9 +1090,12 @@ test(
               });
             }
             if (url.pathname.endsWith("/oneventone:readiness-probe")) {
-            return Response.json({ code: "PAYMENT_NOT_FOUND" }, { status: 404 });
-          }
-          if (url.pathname.endsWith("/checkout-sessions")) {
+              return Response.json(
+                { code: "PAYMENT_NOT_FOUND" },
+                { status: 404 },
+              );
+            }
+            if (url.pathname.endsWith("/checkout-sessions")) {
               created++;
               const body = JSON.parse(String(init?.body));
               assert.equal(body.externalReference, booking.id);
@@ -1156,8 +1164,10 @@ test(
         assert.equal(confirmed.status, "CONFIRMED");
         assert.equal(confirmed.verifiedAmountSatang, 0);
         assert.equal(confirmed.payments.length, 1);
+        const passes = (await getTickets(customer, booking.id)).tickets;
+        assert.equal(passes.length, confirmed.items.length);
         assert.equal(
-          await prisma.ticket.count({ where: { bookingId: booking.id } }),
+          passes.reduce((total, ticket) => total + ticket.totalAdmissions, 0),
           confirmed.totalAdmissions,
         );
       },
