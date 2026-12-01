@@ -238,7 +238,11 @@ export function AdminBookingDetail({ id }: { id: string }) {
                   {booking.payments.map((payment, index) => (
                     <li key={payment.id}>
                       <div className="between">
-                        <strong>ครั้งที่ {index + 1}</strong>
+                        <strong>
+                          {payment.providerReference
+                            ? "Me-Coin"
+                            : `ครั้งที่ ${index + 1}`}
+                        </strong>
                         <Status value={payment.status} />
                       </div>
                       <p>ยอดแจ้ง {money(payment.declaredAmountSatang)}</p>
@@ -258,7 +262,10 @@ export function AdminBookingDetail({ id }: { id: string }) {
                       {payment.reviewReason ? (
                         <p>{payment.reviewReason}</p>
                       ) : null}
-                      {canReview ? (
+                      {payment.providerReference && (
+                        <p>{payment.providerReference}</p>
+                      )}
+                      {canReview && payment.assetId ? (
                         <a
                           className="text-link"
                           href={`/api/private-assets/${payment.assetId}`}

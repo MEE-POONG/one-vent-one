@@ -9,9 +9,11 @@ import type { ActionInput, CreateBookingInput } from "@/shared/booking";
 import { idempotent } from "./idempotency";
 import { transaction, type Tx } from "./transaction";
 import { moveInventory } from "./inventory";
+import { meCoinMode } from "@/server/me-coin";
 
 export const bookingInclude = {
   items: true,
+  meCoinCheckout: { select: { expiresAt: true, closedAt: true } },
   payments: { orderBy: { submittedAt: "desc" as const } },
   refunds: true,
   event: {
@@ -228,6 +230,7 @@ export async function createBooking(
       422,
     );
     const holdExpiresAt = new Date(now.getTime() + 5 * 60_000);
+    const paymentMode = meCoinMode();
     const booking = await tx.booking.create({
       data: {
         bookingNumber: `MKB-${randomBytes(5).toString("hex").toUpperCase()}`,
@@ -238,7 +241,8 @@ export async function createBooking(
         holdExpiresAt,
         layoutVersionId: event.publishedLayoutVersionId,
         snapshot: {
-          paymentMode: "DEMO_QR",
+          paymentMode: paymentMode ? "ME_COIN" : "DEMO_QR",
+          ...(paymentMode && { meCoinSandbox: paymentMode === "sandbox" }),
           eventTitle: event.title,
           venue: event.venue,
           startsAt: event.startsAt.toISOString(),
@@ -314,10 +318,11 @@ export async function createBooking(
 export async function expireBooking(tx: Tx, id: string, now = new Date()) {
   const booking = await tx.booking.findUnique({
     where: { id },
-    include: { items: true },
+    include: { items: true, meCoinCheckout: true },
   });
   if (
     !booking ||
+    booking.meCoinCheckout ||
     booking.status !== "PENDING_PAYMENT" ||
     booking.holdExpiresAt > now
   )
@@ -353,6 +358,7 @@ export async function expireUnpaidHolds(eventId?: string) {
     where: {
       status: "PENDING_PAYMENT",
       holdExpiresAt: { lte: new Date() },
+      meCoinCheckout: { is: null },
       ...(eventId ? { eventId } : {}),
     },
     select: { id: true },
@@ -447,6 +453,16 @@ export async function cancelBooking(
         "INVALID_TRANSITION",
         "ไม่สามารถยกเลิกรายการในสถานะนี้ได้",
       );
+      if (booking.status === "PENDING_PAYMENT" && !options.eventCancellation) {
+        const checkout = await tx.meCoinCheckout.findUnique({
+          where: { bookingId: id },
+        });
+        invariant(
+          !checkout || checkout.closedAt,
+          "CONFLICT",
+          "กำลังรอผลจาก Me-Coin กรุณาติดต่อผู้ดูแลหากต้องการยกเลิก",
+        );
+      }
       if (!staff && !options.eventCancellation)
         invariant(
           booking.status === "PENDING_PAYMENT",
