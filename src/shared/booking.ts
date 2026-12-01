@@ -3,6 +3,8 @@ import { z } from "zod";
 export const objectIdSchema = z
   .string()
   .regex(/^[a-f\d]{24}$/i, "รหัสรายการไม่ถูกต้อง");
+
+export const bookingItemQuantityLimit = 20;
 export const createBookingSchema = z
   .object({
     eventId: objectIdSchema,
@@ -12,7 +14,7 @@ export const createBookingSchema = z
           .object({
             unitId: objectIdSchema.optional(),
             ticketTypeId: objectIdSchema.optional(),
-            quantity: z.number().int().min(1).max(20),
+            quantity: z.number().int().min(1).max(bookingItemQuantityLimit),
           })
           .strict()
           .refine(

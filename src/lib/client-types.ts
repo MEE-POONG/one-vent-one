@@ -119,6 +119,7 @@ export interface EventData {
 export interface Availability {
   eventId: string;
   serverNow: string;
+  eventStatus: string;
   units: Unit[];
   pools: Pool[];
   ticketTypes: TicketType[];

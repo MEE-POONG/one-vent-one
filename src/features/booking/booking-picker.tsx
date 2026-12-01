@@ -3,10 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, RefreshCw, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Minus,
+  Plus,
+  RefreshCw,
+  UserCheck,
+} from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { api, ApiError, useResource } from "@/lib/client-api";
 import type { Availability, Booking, EventData } from "@/lib/client-types";
+import { bookingItemQuantityLimit } from "@/shared/booking";
 import {
   Empty,
   ErrorNotice,
@@ -35,23 +43,99 @@ export function BookingPicker({
     7000,
   );
   const [selected, setSelected] = useState<string[]>([]);
+  const [ticketQuantities, setTicketQuantities] = useState<
+    Record<string, number>
+  >({});
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const intent = useRef<{ payload: string; key: string } | null>(null);
   const data = availability.data;
-  const units =
-    data?.units.filter((u) => u.sellingMode === "TABLE") || [];
-  const selectedUnits =
-    data?.units.filter((u) => selected.includes(u.id)) || [];
-  const estimatedTotal = selectedUnits.reduce(
-    (s, u) => s + u.priceSatang,
-    0,
+  const units = data?.units.filter((u) => u.sellingMode === "TABLE") ?? [];
+  const selectedUnits = units.filter((unit) => selected.includes(unit.id));
+  const ticketTypes = data?.ticketTypes ?? [];
+  const hasTickets = Boolean(
+    ticketTypes.length ||
+    event?.zones?.some((zone) => zone.sellingMode === "GENERAL_ADMISSION"),
   );
-  const admissions = selectedUnits.reduce(
-    (s, u) => s + u.admissionCount,
-    0,
-  );
+  const showTablePicker = units.length > 0 || !hasTickets;
+  const now = Date.parse(data?.serverNow ?? "");
+  const eventOnSale =
+    data?.eventStatus === "PUBLISHED" &&
+    Boolean(
+      event &&
+      Date.parse(event.saleStartsAt) <= now &&
+      Date.parse(event.saleEndsAt) > now &&
+      Date.parse(event.endsAt) > now,
+    );
+  const pools = new Map(data?.pools.map((pool) => [pool.id, pool]));
+  const poolQuantities = new Map<string, number>();
+  for (const ticket of ticketTypes) {
+    poolQuantities.set(
+      ticket.poolId,
+      (poolQuantities.get(ticket.poolId) ?? 0) +
+        (ticketQuantities[ticket.id] ?? 0),
+    );
+  }
+  const offers = ticketTypes.map((ticket) => {
+    const quantity = ticketQuantities[ticket.id] ?? 0;
+    const pool = pools.get(ticket.poolId);
+    const available = pool?.zoneId === ticket.zoneId ? pool.available : 0;
+    const poolQuantity = poolQuantities.get(ticket.poolId) ?? 0;
+    const startsAt = Date.parse(ticket.saleStartsAt);
+    const onSale =
+      eventOnSale &&
+      ticket.active &&
+      startsAt <= now &&
+      Date.parse(ticket.saleEndsAt) > now;
+    const status = onSale
+      ? available > 0
+        ? null
+        : "บัตรหมด"
+      : startsAt > now
+        ? "ยังไม่เปิดขาย"
+        : "ปิดการขาย";
+    return {
+      ticket,
+      quantity,
+      status,
+      canAdd:
+        onSale &&
+        poolQuantity < available &&
+        quantity < bookingItemQuantityLimit,
+      canBook: onSale && poolQuantity <= available,
+    };
+  });
+  const selectedTickets = offers.filter(({ quantity }) => quantity > 0);
+  const ticketSelectionUnavailable =
+    selectedTickets.length !==
+      Object.values(ticketQuantities).filter((quantity) => quantity > 0)
+        .length || selectedTickets.some(({ canBook }) => !canBook);
+  const estimatedTotal =
+    selectedUnits.reduce((sum, unit) => sum + unit.priceSatang, 0) +
+    selectedTickets.reduce(
+      (sum, { ticket, quantity }) => sum + ticket.priceSatang * quantity,
+      0,
+    );
+  const admissions =
+    selectedUnits.reduce((sum, unit) => sum + unit.admissionCount, 0) +
+    selectedTickets.reduce((sum, { quantity }) => sum + quantity, 0);
+  const canProceed =
+    accepted &&
+    admissions > 0 &&
+    !pending &&
+    !sessionPending &&
+    !ticketSelectionUnavailable;
+
+  function changeQuantity(id: string, difference: number) {
+    setTicketQuantities((quantities) => ({
+      ...quantities,
+      [id]: Math.max(
+        0,
+        Math.min(bookingItemQuantityLimit, (quantities[id] ?? 0) + difference),
+      ),
+    }));
+  }
   function toggle(id: string) {
     setSelected((values) =>
       values.includes(id) ? values.filter((v) => v !== id) : [...values, id],
@@ -62,10 +146,16 @@ export function BookingPicker({
       router.push(loginHref);
       return;
     }
-    if (!event) return;
+    if (!event || !canProceed) return;
     const payload = {
       eventId: event.id,
-      items: selected.map((unitId) => ({ unitId, quantity: 1 })),
+      items: [
+        ...selected.map((unitId) => ({ unitId, quantity: 1 })),
+        ...selectedTickets.map(({ ticket, quantity }) => ({
+          ticketTypeId: ticket.id,
+          quantity,
+        })),
+      ],
     };
     const canonical = JSON.stringify(payload);
     if (intent.current?.payload !== canonical)
@@ -91,8 +181,11 @@ export function BookingPicker({
       if (e instanceof ApiError && e.code === "INVENTORY_UNAVAILABLE") {
         await availability.reload();
         setSelected([]);
+        setTicketQuantities({});
         intent.current = null;
       }
+      if (e instanceof ApiError && e.code === "EVENT_NOT_ON_SALE")
+        await Promise.all([eventResource.reload(), availability.reload()]);
     } finally {
       setPending(false);
     }
@@ -130,84 +223,182 @@ export function BookingPicker({
           <span>กลับไปดูรายละเอียดอีเวนต์</span>
         </Link>
         <div style={{ marginTop: 26 }}>
-          <div className="section-kicker" style={{ marginBottom: 8 }}>
-            <span /> INTERACTIVE FLOOR PLAN
-          </div>
           <PageHeading
-            title="เลือกโต๊ะและที่นั่งของคุณ"
+            title={
+              hasTickets
+                ? showTablePicker
+                  ? "เลือกโต๊ะและบัตร"
+                  : "เลือกบัตรเข้างาน"
+                : "เลือกโต๊ะและที่นั่งของคุณ"
+            }
             description={event.title}
           />
         </div>
         <div className="booking-workspace">
           <div className="stack">
             <div className="notice">
-              การเลือกในหน้านี้ยังไม่พักสิทธิ์
-              ที่นั่งจะถูกกันไว้เมื่อสร้างการจองสำเร็จเท่านั้น
+              ระบบจะกันสิทธิ์ให้เมื่อสร้างการจองสำเร็จ
             </div>
-            <div className="customer-card">
-              <div className="between floorplan-card-head">
-                <div>
-                  <h3 className="floorplan-section-title">เลือกโต๊ะของคุณ</h3>
-                  <p className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
-                    คลิกเลือกโต๊ะว่างสีเขียวจากผังด้านล่าง
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="floorplan-refresh-pill"
-                  onClick={availability.reload}
-                >
-                  <RefreshCw size={14} />
-                  <span>อัปเดตผัง</span>
-                </button>
-              </div>
-              <div className="floorplan-legend" aria-label="สัญลักษณ์สถานะการจองโต๊ะ">
-                <span className="floorplan-legend-item">
-                  <i className="floorplan-swatch is-available" aria-hidden="true" />
-                  <span>ว่าง</span>
-                </span>
-                <span className="floorplan-legend-item">
-                  <i className="floorplan-swatch is-sold" aria-hidden="true" />
-                  <span>จองแล้ว</span>
-                </span>
-                <span className="floorplan-legend-item">
-                  <i className="floorplan-swatch is-selected" aria-hidden="true" />
-                  <span>เลือกแล้ว</span>
-                </span>
-                {units.length > 0 ? (
-                  <span
-                    className="muted"
-                    style={{ marginLeft: "auto", fontSize: 12.5, fontWeight: 600 }}
+            {hasTickets && (
+              <section
+                className="customer-card"
+                aria-labelledby="ticket-types-heading"
+              >
+                <div className="between floorplan-card-head">
+                  <h3
+                    id="ticket-types-heading"
+                    className="floorplan-section-title"
                   >
-                    โต๊ะว่าง{" "}
-                    {
-                      units.filter(
-                        (u) =>
-                          (u.status || u.inventory?.status) === "AVAILABLE",
-                      ).length
-                    }{" "}
-                    / {units.length} โต๊ะ
-                  </span>
-                ) : null}
-              </div>
-              <ErrorNotice
-                error={availability.error}
-                retry={availability.reload}
-              />
-              {availability.loading && !data?.layout ? (
-                <Loading />
-              ) : data?.layout ? (
-                <VenueView
-                  layout={data.layout}
-                  units={units}
-                  selected={selected}
-                  onSelect={toggle}
-                  tablesOnly
+                    ประเภทบัตร
+                  </h3>
+                  <button
+                    type="button"
+                    className="floorplan-refresh-pill"
+                    onClick={availability.reload}
+                  >
+                    <RefreshCw size={14} />
+                    <span>อัปเดตบัตร</span>
+                  </button>
+                </div>
+                <ErrorNotice
+                  error={availability.error}
+                  retry={availability.reload}
                 />
-              ) : (
-                <Empty title="ยังไม่มีผังโต๊ะเปิดขาย" />
-              )}
-            </div>
+                {availability.loading ? (
+                  <Loading />
+                ) : offers.length > 0 ? (
+                  <ul className="booking-ticket-list">
+                    {offers.map(({ ticket, quantity, status, canAdd }) => (
+                      <li key={ticket.id}>
+                        <div>
+                          <strong>{ticket.name}</strong>
+                          <p className="muted">
+                            {money(ticket.priceSatang)} / ใบ
+                          </p>
+                          {status && <p className="muted">{status}</p>}
+                        </div>
+                        <div
+                          className="booking-ticket-quantity"
+                          role="group"
+                          aria-label={ticket.name}
+                        >
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`ลดจำนวน ${ticket.name}`}
+                            disabled={pending || quantity === 0}
+                            onClick={() => changeQuantity(ticket.id, -1)}
+                          >
+                            <Minus size={16} />
+                          </button>
+                          <output aria-live="polite">{quantity}</output>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`เพิ่มจำนวน ${ticket.name}`}
+                            disabled={pending || !canAdd}
+                            onClick={() => changeQuantity(ticket.id, 1)}
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  !availability.error && (
+                    <Empty title="ไม่มีประเภทบัตรที่เปิดให้เลือก" />
+                  )
+                )}
+              </section>
+            )}
+            {showTablePicker ? (
+              <div className="customer-card">
+                <div className="between floorplan-card-head">
+                  <div>
+                    <h3 className="floorplan-section-title">เลือกโต๊ะของคุณ</h3>
+                    <p
+                      className="muted"
+                      style={{ fontSize: 12.5, marginTop: 2 }}
+                    >
+                      คลิกเลือกโต๊ะว่างสีเขียวจากผังด้านล่าง
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="floorplan-refresh-pill"
+                    onClick={availability.reload}
+                  >
+                    <RefreshCw size={14} />
+                    <span>อัปเดตผัง</span>
+                  </button>
+                </div>
+                <div
+                  className="floorplan-legend"
+                  aria-label="สัญลักษณ์สถานะการจองโต๊ะ"
+                >
+                  <span className="floorplan-legend-item">
+                    <i
+                      className="floorplan-swatch is-available"
+                      aria-hidden="true"
+                    />
+                    <span>ว่าง</span>
+                  </span>
+                  <span className="floorplan-legend-item">
+                    <i
+                      className="floorplan-swatch is-sold"
+                      aria-hidden="true"
+                    />
+                    <span>จองแล้ว</span>
+                  </span>
+                  <span className="floorplan-legend-item">
+                    <i
+                      className="floorplan-swatch is-selected"
+                      aria-hidden="true"
+                    />
+                    <span>เลือกแล้ว</span>
+                  </span>
+                  {units.length > 0 ? (
+                    <span
+                      className="muted"
+                      style={{
+                        marginLeft: "auto",
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      โต๊ะว่าง{" "}
+                      {
+                        units.filter(
+                          (u) =>
+                            (u.status || u.inventory?.status) === "AVAILABLE",
+                        ).length
+                      }{" "}
+                      / {units.length} โต๊ะ
+                    </span>
+                  ) : null}
+                </div>
+                <ErrorNotice
+                  error={availability.error}
+                  retry={availability.reload}
+                />
+                {availability.loading && !data?.layout ? (
+                  <Loading />
+                ) : data?.layout ? (
+                  <VenueView
+                    layout={data.layout}
+                    units={units}
+                    selected={selected}
+                    onSelect={toggle}
+                    tablesOnly
+                  />
+                ) : (
+                  <Empty title="ยังไม่มีผังโต๊ะเปิดขาย" />
+                )}
+              </div>
+            ) : (
+              data?.layout && <VenueView layout={data.layout} />
+            )}
           </div>
           <aside className="panel sticky-panel customer-sticky-card">
             <div className="section-kicker" style={{ marginBottom: 8 }}>
@@ -228,24 +419,47 @@ export function BookingPicker({
                 </small>
               </div>
             </div>
-            {selectedUnits.length ? (
+            {admissions > 0 ? (
               <ul className="summary-list">
                 {selectedUnits.map((u) => (
                   <li key={u.id}>
                     <span>
                       {u.name || u.code}
-                      <small>
-                        1 โต๊ะ · {u.admissionCount} ที่นั่ง
-                      </small>
+                      <small>1 โต๊ะ · {u.admissionCount} ที่นั่ง</small>
                     </span>
                     <strong>{money(u.priceSatang)}</strong>
+                  </li>
+                ))}
+                {selectedTickets.map(({ ticket, quantity }) => (
+                  <li key={ticket.id}>
+                    <span>
+                      {ticket.name}
+                      <small>{quantity} ใบ</small>
+                    </span>
+                    <strong>{money(ticket.priceSatang * quantity)}</strong>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="muted" style={{ fontSize: 13 }}>
-                คลิกเลือกโต๊ะว่างจากผังด้านซ้าย
+                {hasTickets
+                  ? showTablePicker
+                    ? "เลือกโต๊ะหรือระบุจำนวนบัตร"
+                    : "เลือกประเภทบัตรและระบุจำนวน"
+                  : "คลิกเลือกโต๊ะว่างจากผังด้านซ้าย"}
               </p>
+            )}
+            {ticketSelectionUnavailable && (
+              <div className="notice" role="status">
+                สถานะหรือจำนวนบัตรเปลี่ยนแล้ว กรุณาเลือกใหม่
+                <button
+                  type="button"
+                  className="button button-outline button-small"
+                  onClick={() => setTicketQuantities({})}
+                >
+                  ล้างบัตรที่เลือก
+                </button>
+              </div>
             )}
             <div className="summary-row">
               <span className="muted">จำนวนสิทธิ์เข้า</span>
@@ -269,16 +483,15 @@ export function BookingPicker({
                 {paymentMode
                   ? "รับทราบเงื่อนไขการจอง และจะเปิดหน้าชำระเงิน Me-Coin ภายในเวลาที่ระบบแสดง (สูงสุด 5 นาที)"
                   : "รับทราบเงื่อนไขการจอง และจะทดสอบชำระเงินผ่าน QR ภายใน 5 นาที (เดโม ไม่มีการรับเงินจริง)"}
-                {paymentMode === "sandbox" && " (โหมดทดสอบ ไม่มีการรับเงินจริง)"}
+                {paymentMode === "sandbox" &&
+                  " (โหมดทดสอบ ไม่มีการรับเงินจริง)"}
               </span>
             </label>
             <ErrorNotice error={error} />
             <button
               className="mongkol-button button-wide"
               style={{ marginTop: 16 }}
-              disabled={
-                !accepted || admissions === 0 || pending || sessionPending
-              }
+              disabled={!canProceed}
               onClick={book}
             >
               {pending ? "กำลังสร้างการจอง" : "ยืนยันและไปชำระเงิน"}
