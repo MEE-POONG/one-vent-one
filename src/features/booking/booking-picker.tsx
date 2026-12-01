@@ -16,7 +16,13 @@ import {
 } from "@/components/ui";
 import { VenueView } from "@/components/venue-view";
 
-export function BookingPicker({ slug }: { slug: string }) {
+export function BookingPicker({
+  slug,
+  paymentMode,
+}: {
+  slug: string;
+  paymentMode: "sandbox" | "live" | null;
+}) {
   const router = useRouter();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const loginHref = `/login?next=${encodeURIComponent(`/events/${encodeURIComponent(slug)}/booking`)}`;
@@ -260,8 +266,10 @@ export function BookingPicker({ slug }: { slug: string }) {
                 onChange={(e) => setAccepted(e.target.checked)}
               />
               <span>
-                รับทราบเงื่อนไขการจอง และจะทดสอบชำระเงินผ่าน QR ภายใน 5 นาที
-                (เดโม ไม่มีการรับเงินจริง)
+                {paymentMode
+                  ? "รับทราบเงื่อนไขการจอง และจะเปิดหน้าชำระเงิน Me-Coin ภายใน 5 นาที"
+                  : "รับทราบเงื่อนไขการจอง และจะทดสอบชำระเงินผ่าน QR ภายใน 5 นาที (เดโม ไม่มีการรับเงินจริง)"}
+                {paymentMode === "sandbox" && " (โหมดทดสอบ ไม่มีการรับเงินจริง)"}
               </span>
             </label>
             <ErrorNotice error={error} />
