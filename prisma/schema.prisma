@@ -347,6 +347,7 @@ model Booking {
   updatedAt             DateTime        @updatedAt
   items                 BookingItem[]
   inventories           UnitInventory[]
+  meCoinCheckout        MeCoinCheckout?
   payments              PaymentAttempt[]
   refunds               RefundRecord[]
   tickets               Ticket[]
@@ -390,12 +391,26 @@ model CapacityAllocation {
   @@index([poolId, status])
 }
 
+model MeCoinCheckout {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId     String    @unique @db.ObjectId
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  environment   String
+  expiresAt     DateTime
+  returnUrl     String
+  reference     String?
+  reconciledAt  DateTime?
+  closedAt      DateTime?
+  @@index([closedAt, reconciledAt])
+}
+
 model PaymentAttempt {
   id                   String               @id @default(auto()) @map("_id") @db.ObjectId
   bookingId            String               @db.ObjectId
   booking              Booking              @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  assetId              String               @db.ObjectId
-  asset                MediaAsset           @relation("PaymentEvidence", fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assetId              String?              @db.ObjectId
+  providerReference    String?
+  asset                MediaAsset?           @relation("PaymentEvidence", fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   declaredAmountSatang Int
   transferTime         DateTime
   submittedAt          DateTime             @default(now())

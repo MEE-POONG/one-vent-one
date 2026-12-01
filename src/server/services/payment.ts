@@ -105,6 +105,12 @@ export async function submitPayment(
     async (tx) => {
       const now = new Date();
       const booking = await ownedBooking(tx, actor, id);
+      const snapshot = booking.snapshot as { paymentMode?: string };
+      invariant(
+        snapshot.paymentMode !== "ME_COIN",
+        "INVALID_TRANSITION",
+        "รายการนี้ชำระผ่าน Me-Coin",
+      );
       invariant(
         ["PENDING_PAYMENT", "ACTION_REQUIRED"].includes(booking.status),
         booking.status === "EXPIRED" ? "HOLD_EXPIRED" : "INVALID_TRANSITION",

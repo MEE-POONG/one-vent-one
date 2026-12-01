@@ -1025,5 +1025,139 @@ test(
         );
       },
     );
+    await t.test(
+      "Me-Coin holds inventory until a verified test payment and issues tickets once",
+      async (testContext) => {
+        const settings = {
+          ME_COIN_MODE: "sandbox",
+          ME_COIN_CLIENT_ID: "onevent-fixture",
+          ME_COIN_CLIENT_SECRET: "fixture-secret",
+          ME_COIN_API_BASE_URL: "https://wallet.example.test",
+          BETTER_AUTH_URL: "https://tickets.example.test",
+        };
+        const previous = Object.fromEntries(
+          Object.keys(settings).map((name) => [name, process.env[name]]),
+        );
+        Object.assign(process.env, settings);
+        testContext.after(() => {
+          for (const [name, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[name];
+            else process.env[name] = value;
+          }
+        });
+        const { openMeCoinCheckout, reconcileMeCoinCheckouts } =
+          await import("../src/server/services/me-coin-checkout");
+        const event = await fixture();
+        const booking = await createBooking(
+          customer,
+          {
+            eventId: event.event.id,
+            items: [{ unitId: event.table.id, quantity: 1 }],
+          },
+          key(),
+        );
+        assert.equal(
+          (booking.snapshot as { paymentMode: string }).paymentMode,
+          "ME_COIN",
+        );
+
+        const checkoutUrl =
+          "https://checkout.stripe.com/c/pay/cs_test_oneventfixture";
+        let created = 0;
+        let status = "PROCESSING";
+        let expiresAt = "";
+        let amount = String(booking.totalSatang);
+        testContext.mock.method(
+          globalThis,
+          "fetch",
+          async (input: string, init?: RequestInit) => {
+            const url = new URL(input);
+            assert.equal(url.origin, "https://wallet.example.test");
+            if (url.pathname.endsWith("/service")) {
+              return Response.json({
+                service: {
+                  code: "ONE_VENT_ONE",
+                  domain: "tickets.example.test",
+                  status: "ACTIVE",
+                  environment: "SANDBOX",
+                },
+                scopes: ["service:read", "payments:create", "payments:read"],
+              });
+            }
+            if (url.pathname.endsWith("/checkout-sessions")) {
+              created++;
+              const body = JSON.parse(String(init?.body));
+              assert.equal(body.externalReference, booking.id);
+              assert.equal(body.amountSatang, booking.totalSatang);
+              assert.equal(
+                new Headers(init?.headers).get("idempotency-key"),
+                `oneventone:${booking.id}`,
+              );
+              expiresAt = new Date(body.checkoutExpiresAt).toISOString();
+            } else {
+              assert.equal(
+                url.pathname,
+                "/v1/integrations/payments/PAY_ONEVENT_FIXTURE",
+              );
+            }
+            return Response.json({
+              payment: {
+                reference: "PAY_ONEVENT_FIXTURE",
+                externalReference: booking.id,
+                amountSatang: amount,
+                currency: "thb",
+                expiresAt,
+                status,
+                checkoutSessionId: "cs_test_oneventfixture",
+                checkoutUrl,
+                completedAt:
+                  status === "SUCCEEDED" ? new Date().toISOString() : null,
+              },
+            });
+          },
+        );
+
+        await assert.rejects(
+          openMeCoinCheckout(other, booking.id),
+          isError("FORBIDDEN"),
+        );
+        assert.deepEqual(await openMeCoinCheckout(customer, booking.id), {
+          checkoutUrl,
+        });
+        assert.deepEqual(await openMeCoinCheckout(customer, booking.id), {
+          checkoutUrl,
+        });
+        assert.equal(created, 1);
+        assert.equal(
+          (await getBooking(customer, booking.id)).status,
+          "PENDING_PAYMENT",
+        );
+        assert.equal((await reconcileMeCoinCheckouts()).failed, 0);
+        assert.equal(
+          await prisma.ticket.count({ where: { bookingId: booking.id } }),
+          0,
+        );
+        status = "SUCCEEDED";
+        amount = String(booking.totalSatang + 1);
+        assert.equal((await reconcileMeCoinCheckouts()).failed, 1);
+        assert.equal(
+          await prisma.ticket.count({ where: { bookingId: booking.id } }),
+          0,
+        );
+        amount = String(booking.totalSatang);
+        await Promise.all([
+          reconcileMeCoinCheckouts(),
+          reconcileMeCoinCheckouts(),
+        ]);
+        const confirmed = await getBooking(customer, booking.id);
+        assert.equal(confirmed.status, "CONFIRMED");
+        assert.equal(confirmed.verifiedAmountSatang, 0);
+        assert.equal(confirmed.payments.length, 1);
+        assert.equal(
+          await prisma.ticket.count({ where: { bookingId: booking.id } }),
+          confirmed.totalAdmissions,
+        );
+      },
+    );
   },
 );

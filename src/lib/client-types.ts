@@ -137,7 +137,8 @@ export interface BookingItem {
 }
 export interface Payment {
   id: string;
-  assetId: string;
+  assetId?: string | null;
+  providerReference?: string | null;
   declaredAmountSatang: number;
   transferTime: string;
   status: string;
@@ -168,8 +169,10 @@ export interface Booking {
   event: EventData;
   serverNow: string;
   createdAt?: string;
+  meCoinCheckout?: { expiresAt: string; closedAt?: string | null } | null;
   snapshot?: {
-    paymentMode?: "DEMO_QR";
+    paymentMode?: "DEMO_QR" | "ME_COIN";
+    meCoinSandbox?: boolean;
     paymentInstructions?: Record<string, unknown>;
     policy?: Record<string, unknown>;
     businessName?: string;

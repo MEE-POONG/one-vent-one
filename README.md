@@ -132,3 +132,9 @@ npm test
 ยังไม่ได้ deploy หรือเชื่อมธนาคาร/mail service ไม่มีการกู้รหัสผ่านทางอีเมลจนกว่าจะตั้ง mail service จริง หลักฐานต้องอยู่บน private persistent volume; ไม่เหมาะกับ filesystem ชั่วคราวของ serverless ต้องเปลี่ยน storage adapter ก่อนใช้ลักษณะนั้น เก็บและสำรอง `TICKET_ENCRYPTION_KEY` อย่างปลอดภัย กุญแจหายจะเปิดบัตรเดิมไม่ได้
 
 ต้องตั้งค่าข้อมูลธุรกิจ บัญชีรับเงินจริง HTTPS การสำรองข้อมูล scheduler และ reverse proxy ให้ตรงสภาพแวดล้อมก่อนเปิดสาธารณะ ผลตรวจในเครื่องไม่ใช่ผลรับรอง production ดูรายการที่ผ่าน/ยังไม่ได้ตรวจในรายงานรับมอบ
+
+## การชำระบัตรผ่าน Me-Coin
+
+ตั้ง `ME_COIN_MODE=sandbox` หรือ `live` และใช้ credential ของ service `ONE_VENT_ONE` ที่ตรงกับโดเมนและโหมด แอปให้เวลาเริ่มชำระ 5 นาที เมื่อเปิด Checkout จะล็อกที่นั่งไว้ตามเวลาหมดอายุของ Checkout 35 นาที ระบบออกบัตรหลังตรวจยอดและสถานะกับ Me-Coin หากงานถูกยกเลิกก่อนยืนยันยอด ระบบบันทึกรายการให้ผู้ดูแลดำเนินการคืนเงิน
+
+ME Resource ใช้ `/api/health/ready`, `ME_RESOURCE_PERSISTENT_DATA=true`, `ME_RESOURCE_MIGRATION_TARGET=migrator` และ `ME_RESOURCE_MIGRATION_ENV_KEYS=DATABASE_URL` ตัว container เรียกงานตรวจสถานะชำระและหมดอายุทาง loopback ด้วย `JOB_SECRET`

@@ -196,8 +196,7 @@ export async function getTickets(actor: Actor, bookingId: string) {
 }
 
 export type ParsedTicketInput =
-  | { kind: "token"; value: string }
-  | { kind: "code"; value: string };
+  { kind: "token"; value: string } | { kind: "code"; value: string };
 
 export function parseTicketLookupInput(raw: string): ParsedTicketInput | null {
   const trimmed = raw.trim();
@@ -353,7 +352,11 @@ export async function inspectTicketByToken(rawInput: string) {
       paymentMethod:
         bookingSnap.paymentMode === "DEMO_QR"
           ? "QR Code อัตโนมัติ (Instant QR)"
-          : "ชำระเงินผ่านระบบแล้ว",
+          : bookingSnap.paymentMode === "ME_COIN"
+            ? bookingSnap.meCoinSandbox
+              ? "Me-Coin Sandbox (ทดสอบ)"
+              : "Me-Coin"
+            : "ชำระเงินผ่านระบบแล้ว",
     },
     event: {
       id: ticket.event.id,

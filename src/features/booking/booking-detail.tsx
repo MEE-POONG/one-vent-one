@@ -78,6 +78,70 @@ function HoldTimer({
     </div>
   );
 }
+function MeCoinPayment({
+  booking,
+  reload,
+}: {
+  booking: Booking;
+  reload: () => Promise<void>;
+}) {
+  const payment = useMutation();
+  const [elapsed, setElapsed] = useState(false);
+  const onElapsed = useCallback(() => {
+    setElapsed(true);
+    void reload();
+  }, [reload]);
+  const hold = booking.meCoinCheckout?.expiresAt ?? booking.holdExpiresAt;
+  const expired = elapsed || Date.parse(hold) <= Date.parse(booking.serverNow);
+  return (
+    <section className="panel customer-card stack-sm">
+      <h2>ชำระผ่าน Me-Coin</h2>
+      <p>เลือกชำระด้วยบัตรหรือ PromptPay ยอด {money(booking.totalSatang)}</p>
+      {booking.snapshot?.meCoinSandbox && (
+        <p className="notice">โหมดทดสอบ ไม่มีการเรียกเก็บเงินจริง</p>
+      )}
+      {!expired && (
+        <HoldTimer
+          expiry={hold}
+          serverNow={booking.serverNow}
+          onElapsed={onElapsed}
+          demo
+        />
+      )}
+      {booking.meCoinCheckout && (
+        <p role="status">
+          ระบบกำลังรอผลจาก Me-Coin และจะออกบัตรเมื่อยืนยันการชำระเงิน
+        </p>
+      )}
+      <ErrorNotice error={payment.error} />
+      {!expired && (
+        <button
+          type="button"
+          className="mongkol-button"
+          disabled={payment.pending}
+          onClick={async () => {
+            try {
+              const result = await payment.run<{ checkoutUrl: string }>(
+                `/api/bookings/${booking.id}/me-coin`,
+                {},
+              );
+              window.location.assign(result.checkoutUrl);
+            } catch {
+              await reload();
+            }
+          }}
+        >
+          {payment.pending
+            ? "กำลังเปิดหน้าชำระเงิน…"
+            : booking.meCoinCheckout
+              ? "กลับไปหน้าชำระเงิน"
+              : "เปิดหน้าชำระเงิน Me-Coin"}
+        </button>
+      )}
+    </section>
+  );
+}
+
 function DemoPayment({
   booking,
   reload,
@@ -302,11 +366,14 @@ function Tickets({ bookingId }: { bookingId: string }) {
           <Smartphone size={22} />
         </div>
         <div>
-          <strong>1 โต๊ะ = 1 บัตรเข้างาน (แคปหน้าจอส่งให้เพื่อนร่วมโต๊ะได้)</strong>
+          <strong>
+            1 โต๊ะ = 1 บัตรเข้างาน (แคปหน้าจอส่งให้เพื่อนร่วมโต๊ะได้)
+          </strong>
           <p>
             ไม่ว่าโต๊ะจะมีกี่ที่นั่ง ระบบจะออกบัตรประจำโต๊ะเพียงใบเดียว
-            หากมาด้วยกันหลายท่าน ให้กด “เปิดดูบัตรเข้างาน” แล้วพลิกด้านหลังบัตรเพื่อแคปหน้าจอ
-            (ที่มี QR Code และรหัสบัตร 8 หลัก) ส่งให้เพื่อนในโต๊ะใช้แสดงต่อเจ้าหน้าที่ตอนเข้างานได้เลย
+            หากมาด้วยกันหลายท่าน ให้กด “เปิดดูบัตรเข้างาน”
+            แล้วพลิกด้านหลังบัตรเพื่อแคปหน้าจอ (ที่มี QR Code และรหัสบัตร 8
+            หลัก) ส่งให้เพื่อนในโต๊ะใช้แสดงต่อเจ้าหน้าที่ตอนเข้างานได้เลย
           </p>
         </div>
       </div>
@@ -350,7 +417,9 @@ function Tickets({ bookingId }: { bookingId: string }) {
                       gap: 10,
                     }}
                   >
-                    <small className="muted">รหัสบัตร 8 หลัก (กรอกหน้างาน)</small>
+                    <small className="muted">
+                      รหัสบัตร 8 หลัก (กรอกหน้างาน)
+                    </small>
                     <strong
                       style={{
                         fontFamily:
@@ -415,6 +484,7 @@ export function BookingDetail({
     );
   if (!booking) return null;
   const isDemo = booking.snapshot?.paymentMode === "DEMO_QR";
+  const isMeCoin = booking.snapshot?.paymentMode === "ME_COIN";
   const canPay = ["PENDING_PAYMENT", "ACTION_REQUIRED"].includes(
     booking.status,
   );
@@ -462,7 +532,7 @@ export function BookingDetail({
         </div>
         <div className="checkout-layout">
           <div className="stack">
-            {booking.status === "PENDING_PAYMENT" && !isDemo ? (
+            {booking.status === "PENDING_PAYMENT" && !isDemo && !isMeCoin ? (
               <HoldTimer
                 expiry={booking.holdExpiresAt}
                 serverNow={booking.serverNow}
@@ -516,7 +586,13 @@ export function BookingDetail({
                 ) : null}
               </div>
             ) : null}
-            {canPay && isDemo ? (
+            {canPay && isMeCoin ? (
+              <MeCoinPayment
+                key={booking.meCoinCheckout?.expiresAt ?? booking.id}
+                booking={booking}
+                reload={resource.reload}
+              />
+            ) : canPay && isDemo ? (
               <DemoPayment booking={booking} reload={resource.reload} />
             ) : canPay ? (
               <>
@@ -558,7 +634,11 @@ export function BookingDetail({
                   {booking.payments.map((payment, index) => (
                     <li key={payment.id}>
                       <div className="between">
-                        <strong>หลักฐาน #{index + 1}</strong>
+                        <strong>
+                          {payment.providerReference
+                            ? "Me-Coin"
+                            : `หลักฐาน #${index + 1}`}
+                        </strong>
                         <Status value={payment.status} />
                       </div>
                       <p>
@@ -568,14 +648,16 @@ export function BookingDetail({
                       {payment.reviewReason ? (
                         <p>{payment.reviewReason}</p>
                       ) : null}
-                      <a
-                        className="text-link"
-                        href={`/api/private-assets/${payment.assetId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        เปิดหลักฐาน
-                      </a>
+                      {payment.assetId && (
+                        <a
+                          className="text-link"
+                          href={`/api/private-assets/${payment.assetId}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          เปิดหลักฐาน
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -630,7 +712,7 @@ export function BookingDetail({
               <span>ยอดรวม</span>
               <strong>{money(booking.totalSatang)}</strong>
             </div>
-            {booking.status === "PENDING_PAYMENT" ? (
+            {booking.status === "PENDING_PAYMENT" && !booking.meCoinCheckout ? (
               <>
                 <ErrorNotice error={cancel.error} />
                 <button
