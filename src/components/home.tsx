@@ -15,7 +15,7 @@ import {
 import { dateTime, EventCard } from "@/components/ui";
 import type { EventData } from "@/lib/client-types";
 
-type Props = { events: EventData[]; venueName: string };
+type Props = { events: EventData[]; venueName: string; showExamples: boolean };
 const examples = [
   "ROOFTOP RHYTHM",
   "SIP & SOUL",
@@ -41,7 +41,7 @@ function Tilt({ children }: { children: React.ReactNode }) {
   return <div className="mongkol-event">{children}</div>;
 }
 
-export function Home({ events, venueName }: Props) {
+export function Home({ events, venueName, showExamples }: Props) {
   const [slide, setSlide] = useState(0);
   const shown = useMemo(() => events.slice(0, 6), [events]);
 
@@ -78,12 +78,14 @@ export function Home({ events, venueName }: Props) {
         artistsLine: "คืนที่ใช่ เริ่มต้นที่นี่",
         venue: venueName,
         startsAt: "",
-        description: `จองโต๊ะเข้างานล่วงหน้าได้ทันที ที่ ${venueName}`,
+        description: showExamples
+          ? `จองโต๊ะเข้างานล่วงหน้าได้ทันที ที่ ${venueName}`
+          : "ติดตามกำหนดการเปิดขายบัตรได้ที่นี่",
         posterUrl: "/concert-hero.png",
         bookingHref: "#events",
       },
     ];
-  }, [events, venueName]);
+  }, [events, venueName, showExamples]);
 
   const activeIndex = slides.length > 0 ? slide % slides.length : 0;
   const currentSlide = slides[activeIndex] ?? slides[0];
@@ -138,7 +140,7 @@ export function Home({ events, venueName }: Props) {
     };
   }, []);
 
-  const display: EventData[] = shown.length
+  const display: EventData[] = shown.length || !showExamples
     ? shown
     : examples.map((title, index) => ({
         id: `example-${index}`,
@@ -211,9 +213,11 @@ export function Home({ events, venueName }: Props) {
           </div>
           <div className="hero-bottom-anchor">
             <div className="hero-actions">
-              <Link href={currentSlide.bookingHref} className="mongkol-button">
-                <Ticket size={18} /> จองโต๊ะเลย
-              </Link>
+              {(showExamples || currentSlide.startsAt) && (
+                <Link href={currentSlide.bookingHref} className="mongkol-button">
+                  <Ticket size={18} /> จองโต๊ะเลย
+                </Link>
+              )}
               <Link href="/events" className="view-all-button hero-more">
                 ดูตารางอีเวนต์ <ArrowRight size={17} />
               </Link>
@@ -262,7 +266,11 @@ export function Home({ events, venueName }: Props) {
           <div className="mongkol-section-head">
             <div>
               <h2>อีเวนต์ที่กำลังจะมาถึง</h2>
-              <p>เลือกคืนพิเศษ จองโต๊ะหรือบัตรเข้างานล่วงหน้าก่อนเต็ม</p>
+              <p>
+                {display.length
+                  ? "เลือกคืนพิเศษ จองโต๊ะหรือบัตรเข้างานล่วงหน้าก่อนเต็ม"
+                  : "ยังไม่มีอีเวนต์เปิดขาย"}
+              </p>
             </div>
             <Link href="/events" className="view-all-button">
               ดูอีเวนต์ทั้งหมด <ArrowRight size={17} />
