@@ -77,6 +77,31 @@ async function main() {
 
   const venueName = currentProfile?.displayName || "มงคลบาร์";
 
+  const superAdminEmail = (
+    process.env.SUPER_ADMIN_EMAIL ||
+    process.env.ADMIN_EMAIL ||
+    "humansaees0@gmail.com"
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
+  if (superAdminEmail) {
+    await prisma.user.upsert({
+      where: { email: superAdminEmail },
+      update: {
+        roles: ["CUSTOMER", "SUPER_ADMIN"],
+        emailVerified: true,
+      },
+      create: {
+        email: superAdminEmail,
+        name: "Super Admin",
+        emailVerified: true,
+        roles: ["CUSTOMER", "SUPER_ADMIN"],
+      },
+    });
+  }
+
   await upsertTableEvent(venueName, {
     slug: "mongkol-live-session",
     title: "MONGKOL LIVE SESSION",

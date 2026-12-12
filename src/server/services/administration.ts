@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import type { Actor } from "@/server/auth";
+import { isDesignatedSuperAdminEmail } from "@/server/auth/super-admin";
 import { requireRoles } from "@/server/permissions";
 import { invariant } from "@/server/errors";
 import { idempotent } from "./idempotency";
@@ -89,9 +90,16 @@ export async function updateStaff(
     );
     const before = await tx.user.findUnique({
       where: { id: input.userId },
-      select: { roles: true },
+      select: { email: true, roles: true },
     });
     invariant(before, "NOT_FOUND", "ไม่พบผู้ใช้", 404);
+    invariant(
+      !isDesignatedSuperAdminEmail(before.email) ||
+        input.role === "SUPER_ADMIN",
+      "FORBIDDEN",
+      "ไม่สามารถลดสิทธิ์ผู้ดูแลสูงสุดหลักของระบบได้",
+      403,
+    );
     const user = await tx.user.update({
       where: { id: input.userId },
       data: { roles: rolesFor(input.role) },

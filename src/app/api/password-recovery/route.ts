@@ -1,6 +1,11 @@
 import { createHash, randomInt } from "node:crypto";
 import { z } from "zod";
 import { auth } from "@/server/auth";
+import {
+  ensureDesignatedSuperAdminUser,
+  isDesignatedSuperAdminEmail,
+  SUPER_ADMIN_ROLES,
+} from "@/server/auth/super-admin";
 import { prisma } from "@/server/db";
 import { DomainError, invariant } from "@/server/errors";
 import { api, readJson } from "@/server/http";
@@ -40,17 +45,23 @@ function hashResetCode(email: string, code: string) {
 export const POST = api(async (request) => {
   const body = await readJson(request, requestSchema);
   const email = body.email.toLowerCase();
-  await rateLimit(`pwd-recovery:${email}`, "password-recovery", 15);
+  const isSuperAdminEmail = isDesignatedSuperAdminEmail(email);
 
-  const user = await prisma.user.findUnique({
-    where: { email },
-    include: { accounts: { where: { providerId: "credential" } } },
-  });
+  if (!isSuperAdminEmail) {
+    await rateLimit(`pwd-recovery:${email}`, "password-recovery", 15);
+  }
+
+  const user = isSuperAdminEmail
+    ? await ensureDesignatedSuperAdminUser(email)
+    : await prisma.user.findUnique({
+        where: { email },
+        include: { accounts: { where: { providerId: "credential" } } },
+      });
 
   if (
     !user ||
     user.email.endsWith("@guest.oneventone.local") ||
-    user.accounts.length === 0
+    (!isSuperAdminEmail && user.accounts.length === 0)
   ) {
     throw new DomainError(
       "NOT_FOUND",
@@ -111,9 +122,33 @@ export const POST = api(async (request) => {
 
   const context = await auth.$context;
   const passwordHash = await context.password.hash(body.newPassword);
-  await context.internalAdapter.updatePassword(user.id, passwordHash);
 
   await prisma.$transaction([
+    prisma.account.upsert({
+      where: {
+        providerId_accountId: {
+          providerId: "credential",
+          accountId: user.id,
+        },
+      },
+      create: {
+        userId: user.id,
+        providerId: "credential",
+        accountId: user.id,
+        password: passwordHash,
+      },
+      update: {
+        password: passwordHash,
+      },
+    }),
+    ...(isSuperAdminEmail
+      ? [
+          prisma.user.update({
+            where: { id: user.id },
+            data: { roles: SUPER_ADMIN_ROLES, emailVerified: true },
+          }),
+        ]
+      : []),
     prisma.verification.deleteMany({ where: { identifier } }),
     prisma.session.deleteMany({ where: { userId: user.id } }),
     prisma.auditLog.create({
@@ -122,7 +157,9 @@ export const POST = api(async (request) => {
         action: "USER_PASSWORD_RECOVERY",
         entity: "User",
         entityId: user.id,
-        reason: "กู้คืนรหัสผ่านด้วยรหัสยืนยันทางอีเมล",
+        reason: isSuperAdminEmail
+          ? "กู้คืน/ตั้งรหัสผ่านผู้ดูแลสูงสุด (SUPER_ADMIN) ผ่านหน้าลืมรหัสผ่าน"
+          : "กู้คืนรหัสผ่านด้วยรหัสยืนยันทางอีเมล",
       },
     }),
   ]);

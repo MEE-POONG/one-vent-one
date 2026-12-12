@@ -1,6 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
+import {
+  ensureDesignatedSuperAdminUser,
+  isDesignatedSuperAdminEmail,
+} from "@/server/auth/super-admin";
 import { authDestination } from "@/lib/auth-redirect";
 import { isStaff, rolesOf } from "@/lib/roles";
 
@@ -17,10 +21,14 @@ export default async function AuthCompletePage({
     if (returnTo) query.set("next", authDestination(returnTo));
     redirect(`/login?${query}`);
   }
+  const superAdmin = isDesignatedSuperAdminEmail(session.user.email);
+  if (superAdmin) {
+    await ensureDesignatedSuperAdminUser(session.user.email);
+  }
   redirect(
     authDestination(
       returnTo,
-      isStaff(rolesOf(session)) ? "/admin" : "/account/bookings",
+      superAdmin || isStaff(rolesOf(session)) ? "/admin" : "/account/bookings",
     ),
   );
 }

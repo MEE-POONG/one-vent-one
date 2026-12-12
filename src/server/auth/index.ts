@@ -10,6 +10,11 @@ import { DomainError } from "@/server/errors";
 import { trustedOrigins } from "@/server/origins";
 import { hasRole } from "@/server/permissions";
 import { googleProvider } from "./google";
+import {
+  ensureDesignatedSuperAdminRoles,
+  isDesignatedSuperAdminEmail,
+  SUPER_ADMIN_ROLES,
+} from "./super-admin";
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://127.0.0.1:3000";
 const createAdapter = prismaAdapter(prisma, { provider: "mongodb" });
@@ -58,6 +63,24 @@ export const auth = betterAuth({
         defaultValue: ["CUSTOMER"],
         required: false,
         input: false,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (isDesignatedSuperAdminEmail(user.email)) {
+            return {
+              data: {
+                ...user,
+                roles: SUPER_ADMIN_ROLES,
+                emailVerified: true,
+              },
+            };
+          }
+          return { data: user };
+        },
       },
     },
   },
@@ -161,10 +184,11 @@ export async function requireActor(request?: Request): Promise<Actor> {
   // Always load current permissions. A role removed by an administrator takes effect immediately.
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, roles: true },
+    select: { id: true, email: true, roles: true },
   });
   if (!user) throw new DomainError("UNAUTHENTICATED", "ไม่พบบัญชีผู้ใช้", 401);
-  return { id: user.id, roles: user.roles };
+  const roles = await ensureDesignatedSuperAdminRoles(user);
+  return { id: user.id, roles };
 }
 
 /**
@@ -199,12 +223,13 @@ export async function requireCustomerOrGuestActor(
   if (session) {
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { id: true, roles: true },
+      select: { id: true, email: true, roles: true },
     });
     if (user) {
+      const roles = await ensureDesignatedSuperAdminRoles(user);
       return {
         id: user.id,
-        roles: user.roles,
+        roles,
         isGuest: false,
         guestActorId: verifiedGuestId ?? undefined,
       };

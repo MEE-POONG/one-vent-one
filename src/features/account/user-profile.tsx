@@ -206,7 +206,10 @@ function ProfileSettings({
             />
           </Field>
           <p className="profile-help">
-            เมื่อเปลี่ยนสำเร็จ บัญชีของคุณจะออกจากระบบบนอุปกรณ์อื่น
+            เมื่อเปลี่ยนสำเร็จ บัญชีของคุณจะออกจากระบบบนอุปกรณ์อื่น หากจำรหัสผ่านเดิมไม่ได้{" "}
+            <Link className="text-link" href="/forgot-password">
+              กู้คืนรหัสผ่านด้วยอีเมล
+            </Link>
           </p>
           <ErrorNotice error={passwordError} />
           {passwordSaved ? (
