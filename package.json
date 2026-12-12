@@ -9,7 +9,11 @@
     "dev:web": "next dev --hostname 127.0.0.1",
     "build": "node scripts/prisma-generate.mjs && next build",
     "start": "next start --hostname 127.0.0.1",
+<<<<<<< HEAD
     "typecheck": "next typegen && tsc --noEmit",
+=======
+    "typecheck": "tsc --noEmit",
+>>>>>>> master
     "lint": "eslint .",
     "db:validate": "prisma validate",
     "db:generate": "node scripts/prisma-generate.mjs",
@@ -60,5 +64,14 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3"
+<<<<<<< HEAD
+=======
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.1"
+    }
+>>>>>>> master
   }
 }

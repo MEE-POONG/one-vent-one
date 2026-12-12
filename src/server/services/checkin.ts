@@ -5,9 +5,16 @@ import { requireRoles } from "@/server/permissions";
 import type { CheckInInput } from "@/shared/booking";
 import { idempotent } from "./idempotency";
 import {
+<<<<<<< HEAD
   hashTicketToken,
   parseTicketLookupInput,
   ticketCodeFor,
+=======
+  buildTicketCode,
+  extractUnitCodeFromSnapshot,
+  hashTicketToken,
+  parseTicketLookupInput,
+>>>>>>> master
 } from "./ticket";
 
 export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
@@ -46,6 +53,7 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
         });
       } else {
         const eventTickets = await tx.ticket.findMany({
+<<<<<<< HEAD
           where: { eventId: input.eventId },
           include: { booking: true, bookingItem: true },
         });
@@ -58,6 +66,20 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
         ? isTable
           ? Math.max(1, ticket.bookingItem.admissionCount)
           : 1
+=======
+          where: { eventId: input.eventId, admissionSequence: 1 },
+          include: { booking: true, bookingItem: true },
+        });
+        ticket =
+          eventTickets.find((t) => {
+            const uCode = extractUnitCodeFromSnapshot(t.bookingItem.snapshot);
+            return buildTicketCode(uCode, t.tokenHash) === parsed.value;
+          }) ?? null;
+      }
+
+      const maxAdmissions = ticket
+        ? Math.max(1, ticket.bookingItem.admissionCount)
+>>>>>>> master
         : 1;
       const acceptedCount = ticket
         ? await tx.checkInLog.count({
@@ -69,6 +91,7 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
       let message = "";
       if (!ticket || ticket.eventId !== input.eventId) {
         errorCode = "TICKET_INVALID";
+<<<<<<< HEAD
         message =
           "ไม่พบบัตรนี้สำหรับอีเวนท์ที่เลือก กรุณาตรวจสอบรหัสบัตร 8 หลักหรืออีเวนท์";
       } else if (
@@ -78,12 +101,23 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
         event.saleStartsAt > new Date() ||
         event.saleEndsAt <= new Date() ||
         event.endsAt <= new Date()
+=======
+        message = "ไม่พบบัตรนี้สำหรับอีเวนท์ที่เลือก กรุณาตรวจสอบรหัสบัตร 8 หลักหรืออีเวนท์";
+      } else if (
+        ticket.status === "REVOKED" ||
+        ticket.booking.status !== "CONFIRMED" ||
+        !["PUBLISHED", "CLOSED"].includes(event.status)
+>>>>>>> master
       ) {
         errorCode = "TICKET_REVOKED";
         message = "บัตรนี้ถูกยกเลิกหรือไม่สามารถใช้กับงานนี้ได้";
       } else if (ticket.status === "USED" || acceptedCount >= maxAdmissions) {
         errorCode = "TICKET_ALREADY_USED";
+<<<<<<< HEAD
         message = `บัตรนี้ใช้สิทธิ์เข้างานครบแล้ว (${acceptedCount}/${maxAdmissions}) ล่าสุดเมื่อ ${
+=======
+        message = `บัตรโต๊ะนี้ใช้เข้างานครบทั้ง ${maxAdmissions} ที่นั่งแล้ว (${acceptedCount}/${maxAdmissions}) ล่าสุดเมื่อ ${
+>>>>>>> master
           ticket.usedAt
             ? new Intl.DateTimeFormat("th-TH", {
                 dateStyle: "medium",
@@ -162,6 +196,7 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
         string,
         unknown
       >;
+<<<<<<< HEAD
       const ticketCode = ticketCodeFor(ticket);
       const baseLabel = String(
         snap.unitName ||
@@ -174,11 +209,19 @@ export async function checkIn(actor: Actor, input: CheckInInput, key: string) {
         !isTable && ticket.bookingItem.admissionCount > 1
           ? `${baseLabel} (ใบที่ ${ticket.admissionSequence}/${ticket.bookingItem.admissionCount})`
           : baseLabel;
+=======
+      const unitCode = extractUnitCodeFromSnapshot(snap);
+      const ticketCode = buildTicketCode(unitCode, ticket.tokenHash);
+>>>>>>> master
 
       return {
         ticketId: ticket.id,
         ticketCode,
+<<<<<<< HEAD
         itemLabel,
+=======
+        itemLabel: String(snap.unitName || snap.unitCode || "บัตรโต๊ะ"),
+>>>>>>> master
         status: nextStatus as "ACTIVE" | "USED",
         checkedInCount: newCheckedInCount,
         totalAdmissions: maxAdmissions,

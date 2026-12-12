@@ -17,6 +17,7 @@
 
 ## Authentication / บัญชี
 
+<<<<<<< HEAD
 | Method และ path              | Input                                               | Result / สิทธิ์                                                                                         |
 | ---------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | POST `/auth/sign-up/email`   | name,email,password                                 | Better Auth; roles ที่ส่งมาไม่เพิ่มสิทธิ์, CUSTOMER เท่านั้น                                            |
@@ -25,6 +26,16 @@
 | POST `/auth/sign-out`        | —                                                   | ยกเลิก session; client ล้างข้อมูลส่วนตัว                                                                |
 | GET `/me`                    | —                                                   | id,name,email,roles; ต้องเข้าสู่ระบบ                                                                    |
 | PATCH `/me`                  | `{name}`                                            | แก้ไขชื่อของตนเอง; trim 2–80 ตัวอักษร; ไม่รับ field อื่น; ต้องเข้าสู่ระบบ                               |
+=======
+| Method และ path            | Input               | Result / สิทธิ์                                              |
+| -------------------------- | ------------------- | ------------------------------------------------------------ |
+| POST `/auth/sign-up/email` | name,email,password | Better Auth; roles ที่ส่งมาไม่เพิ่มสิทธิ์, CUSTOMER เท่านั้น |
+| POST `/auth/sign-in/email` | email,password      | Better Auth session cookie                                   |
+| GET `/auth/get-session`    | —                   | session หรือ null                                            |
+| POST `/auth/sign-out`      | —                   | ยกเลิก session; client ล้างข้อมูลส่วนตัว                     |
+| GET `/me`                  | —                   | id,name,email,roles; ต้องเข้าสู่ระบบ                         |
+| PATCH `/me`                | `{name}`            | แก้ไขชื่อของตนเอง; trim 2–80 ตัวอักษร; ไม่รับ field อื่น; ต้องเข้าสู่ระบบ |
+>>>>>>> master
 | POST `/auth/change-password` | `{currentPassword,newPassword,revokeOtherSessions}` | Better Auth; ตรวจรหัสผ่านปัจจุบัน; รหัสผ่านใหม่ 8–128 ตัวอักษร; หน้าโปรไฟล์ส่ง revokeOtherSessions=true |
 
 ยังไม่มี mail reset API ของผลิตภัณฑ์ ไม่มีการแสดงข้อความส่งอีเมลสำเร็จโดยไม่มีบริการจริง
@@ -158,6 +169,7 @@ checkedIn นับ CheckInLog ACCEPTED จึงรักษาประวั�
 | 503  | SERVICE_UNAVAILABLE, SETUP_REQUIRED                                                                                                                               |
 
 ไม่คืน Prisma error, stack trace, storage path, passwords, session tokens หรือ QR credential ใน error envelope
+<<<<<<< HEAD
 
 ## ส่วนเพิ่มเติม 17 พฤศจิกายน 2569
 
@@ -166,3 +178,5 @@ checkedIn นับ CheckInLog ACCEPTED จึงรักษาประวั�
 - GET/PATCH `/admin/contact` สำหรับ SUPER_ADMIN เท่านั้น PATCH รับ phone, line, email, address, facebook, instagram, tiktok, youtube, website (ทุกช่องเป็น string เว้นว่างเพื่อล้างได้ ลิงก์โซเชียลต้องเป็น HTTPS) เก็บใน BusinessProfile.contact และบันทึก AuditLog โดยคงการตั้งค่าร้านส่วนอื่น
 - GET `/tickets/verify/:token` เพิ่ม `canCheckIn` เพื่อให้หน้าบัตรซ่อนปุ่มตรวจเข้างานเมื่ออีเวนต์ไม่อยู่ในช่วงเปิดขาย ด้านหน้าบัตรแสดงข้อมูลทั่วไป รหัสและ QR อยู่ด้านหลัง
 - หน้า `/privacy` และ `/terms` เปิดอ่านได้โดยไม่เข้าสู่ระบบ ช่องทางติดต่อใช้ข้อมูลร้านเดียวกับหน้าแรกและ Footer
+=======
+>>>>>>> master

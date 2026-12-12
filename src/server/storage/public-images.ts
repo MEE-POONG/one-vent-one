@@ -9,8 +9,12 @@ import { requireRoles } from "@/server/permissions";
 import { storageRoot } from "@/server/storage";
 
 // Public artwork is isolated from private payment and refund evidence.
+<<<<<<< HEAD
 const imageDirectory = () =>
   path.join(/* turbopackIgnore: true */ storageRoot(), "public-images");
+=======
+const imageDirectory = () => path.join(storageRoot(), "public-images");
+>>>>>>> master
 
 export async function uploadPublicImage(
   actor: Actor,
@@ -54,11 +58,15 @@ export async function uploadPublicImage(
         withoutEnlargement: true,
       })
       // Artist cut-outs keep a lossless alpha channel so transparent edges stay clean.
+<<<<<<< HEAD
       .webp(
         kind === "artist"
           ? { quality: 90, alphaQuality: 100 }
           : { quality: 85 },
       )
+=======
+      .webp(kind === "artist" ? { quality: 90, alphaQuality: 100 } : { quality: 85 })
+>>>>>>> master
       .toBuffer();
   } catch {
     throw new DomainError(
@@ -83,9 +91,13 @@ export async function publicImage(key: string) {
   if (!/^[a-f0-9]{64}\.webp$/.test(key)) throw notFound();
   let bytes: Buffer;
   try {
+<<<<<<< HEAD
     bytes = await readFile(
       /* turbopackIgnore: true */ path.join(imageDirectory(), key),
     );
+=======
+    bytes = await readFile(path.join(imageDirectory(), key));
+>>>>>>> master
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
       throw notFound();

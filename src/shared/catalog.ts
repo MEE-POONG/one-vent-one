@@ -61,6 +61,7 @@ export const editEventInput = eventFields
       Date.parse(v.saleEndsAt) <= Date.parse(v.endsAt),
     { message: "กรุณาตรวจสอบช่วงวันเวลา", path: ["endsAt"] },
   );
+<<<<<<< HEAD
 export const zoneInput = z
   .object({
     code,
@@ -84,6 +85,18 @@ export const zoneInput = z
       path: ["priceSatang"],
     },
   );
+=======
+export const zoneInput = z.object({
+  code,
+  name: z.string().trim().min(1).max(100),
+  sellingMode: z.enum(["TABLE", "SEAT", "GENERAL_ADMISSION"]),
+  capacity: z.number().int().min(1).max(100000).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .default("#E11D48"),
+});
+>>>>>>> master
 export const unitInput = z
   .object({
     zoneId: objectId.optional(),
@@ -173,6 +186,7 @@ export const structureDeleteInput = z.object({
 });
 export const zoneEditInput = z.object({
   name: z.string().trim().min(1).max(100),
+<<<<<<< HEAD
   color: z
     .string()
     .regex(/^#[0-9a-f]{6}$/i)
@@ -180,6 +194,9 @@ export const zoneEditInput = z.object({
     .default("#22c55e"),
   priceSatang: price.optional(),
   capacity: z.number().int().min(1).max(100000).optional(),
+=======
+  color: z.string().regex(/^#[0-9a-f]{6}$/i),
+>>>>>>> master
   eventVersion: z.number().int().min(0),
 });
 export const ticketTypeEditInput = z

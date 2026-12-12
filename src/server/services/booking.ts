@@ -9,9 +9,21 @@ import type { ActionInput, CreateBookingInput } from "@/shared/booking";
 import { idempotent } from "./idempotency";
 import { transaction, type Tx } from "./transaction";
 import { moveInventory } from "./inventory";
+<<<<<<< HEAD
 
 export const bookingInclude = {
   items: true,
+=======
+import {
+  assertMeCoinAmount,
+  meCoinCheckoutWindowMs,
+  meCoinMode,
+} from "@/server/me-coin";
+
+export const bookingInclude = {
+  items: true,
+  meCoinCheckout: { select: { expiresAt: true, closedAt: true } },
+>>>>>>> master
   payments: { orderBy: { submittedAt: "desc" as const } },
   refunds: true,
   event: {
@@ -84,6 +96,21 @@ export async function createBooking(
       "EVENT_NOT_ON_SALE",
       "งานนี้ยังไม่เผยแพร่ผัง",
     );
+<<<<<<< HEAD
+=======
+    const paymentMode = meCoinMode();
+    const holdDeadline = now.getTime() + 5 * 60_000;
+    const holdExpiresAt = new Date(
+      paymentMode
+        ? Math.min(holdDeadline, event.endsAt.getTime() - meCoinCheckoutWindowMs)
+        : holdDeadline,
+    );
+    invariant(
+      holdExpiresAt > now,
+      "EVENT_NOT_ON_SALE",
+      "งานนี้ปิดรับชำระเงินออนไลน์แล้ว",
+    );
+>>>>>>> master
     // Write fence serializes the sale against close/cancel and price/layout edits.
     const saleFence = await tx.event.updateMany({
       where: { id: event.id, status: "PUBLISHED", version: event.version },
@@ -227,7 +254,11 @@ export async function createBooking(
       "รายการจองเกินจำนวนหรือวงเงินที่อนุญาต",
       422,
     );
+<<<<<<< HEAD
     const holdExpiresAt = new Date(now.getTime() + 5 * 60_000);
+=======
+    if (paymentMode) assertMeCoinAmount(totalSatang);
+>>>>>>> master
     const booking = await tx.booking.create({
       data: {
         bookingNumber: `MKB-${randomBytes(5).toString("hex").toUpperCase()}`,
@@ -238,7 +269,12 @@ export async function createBooking(
         holdExpiresAt,
         layoutVersionId: event.publishedLayoutVersionId,
         snapshot: {
+<<<<<<< HEAD
           paymentMode: "DEMO_QR",
+=======
+          paymentMode: paymentMode ? "ME_COIN" : "DEMO_QR",
+          ...(paymentMode && { meCoinSandbox: paymentMode === "sandbox" }),
+>>>>>>> master
           eventTitle: event.title,
           venue: event.venue,
           startsAt: event.startsAt.toISOString(),
@@ -314,10 +350,18 @@ export async function createBooking(
 export async function expireBooking(tx: Tx, id: string, now = new Date()) {
   const booking = await tx.booking.findUnique({
     where: { id },
+<<<<<<< HEAD
     include: { items: true },
   });
   if (
     !booking ||
+=======
+    include: { items: true, meCoinCheckout: true },
+  });
+  if (
+    !booking ||
+    booking.meCoinCheckout ||
+>>>>>>> master
     booking.status !== "PENDING_PAYMENT" ||
     booking.holdExpiresAt > now
   )
@@ -353,6 +397,10 @@ export async function expireUnpaidHolds(eventId?: string) {
     where: {
       status: "PENDING_PAYMENT",
       holdExpiresAt: { lte: new Date() },
+<<<<<<< HEAD
+=======
+      meCoinCheckout: { is: null },
+>>>>>>> master
       ...(eventId ? { eventId } : {}),
     },
     select: { id: true },
@@ -447,6 +495,19 @@ export async function cancelBooking(
         "INVALID_TRANSITION",
         "ไม่สามารถยกเลิกรายการในสถานะนี้ได้",
       );
+<<<<<<< HEAD
+=======
+      if (booking.status === "PENDING_PAYMENT" && !options.eventCancellation) {
+        const checkout = await tx.meCoinCheckout.findUnique({
+          where: { bookingId: id },
+        });
+        invariant(
+          !checkout || checkout.closedAt,
+          "CONFLICT",
+          "กำลังรอผลจาก Me-Coin กรุณาติดต่อผู้ดูแลหากต้องการยกเลิก",
+        );
+      }
+>>>>>>> master
       if (!staff && !options.eventCancellation)
         invariant(
           booking.status === "PENDING_PAYMENT",

@@ -115,6 +115,10 @@ export async function upsertTableEvent(
     },
   });
 
+<<<<<<< HEAD
+=======
+  const totalTables = config.rows * config.cols;
+>>>>>>> master
   const totalCapacity =
     config.frontRows * config.cols * config.frontSeats +
     (config.rows - config.frontRows) * config.cols * config.regularSeats;
@@ -156,7 +160,13 @@ export async function upsertTableEvent(
   const startX = Math.round((canvasWidth - gridWidth) / 2);
   const startY = 148;
   const gridHeight = config.rows * tileHeight + (config.rows - 1) * rowGap;
+<<<<<<< HEAD
   const zoneBoxY = 118;
+=======
+  const zoneBoxX = Math.max(36, startX - 28);
+  const zoneBoxY = 118;
+  const zoneBoxWidth = canvasWidth - zoneBoxX * 2;
+>>>>>>> master
   const zoneBoxHeight = gridHeight + 56;
   const canvasHeight = zoneBoxY + zoneBoxHeight + 92;
 
@@ -174,6 +184,23 @@ export async function upsertTableEvent(
       rotation: 0,
     },
     {
+<<<<<<< HEAD
+=======
+      id: "zone-tables",
+      type: "zone",
+      shape: "rect",
+      code: "ZONE-TABLE",
+      name: `${config.zoneName} (${totalTables} โต๊ะ)`,
+      zoneId: tableZone.id,
+      color: config.color,
+      x: zoneBoxX,
+      y: zoneBoxY,
+      width: zoneBoxWidth,
+      height: zoneBoxHeight,
+      rotation: 0,
+    },
+    {
+>>>>>>> master
       id: "entrance-main",
       type: "entrance",
       shape: "rect",

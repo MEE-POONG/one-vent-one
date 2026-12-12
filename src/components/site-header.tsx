@@ -34,6 +34,7 @@ export function SiteHeader({
   const [results, setResults] = useState<EventData[]>([]);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+<<<<<<< HEAD
   const headerRef = useRef<HTMLElement>(null);
   const roles = rolesOf(session);
 
@@ -56,6 +57,10 @@ export function SiteHeader({
     };
   }, [pathname]);
 
+=======
+  const roles = rolesOf(session);
+
+>>>>>>> master
   function navigateToSection(
     e: MouseEvent<HTMLAnchorElement>,
     sectionId: "home" | "events" | "contact",
@@ -116,7 +121,11 @@ export function SiteHeader({
     router.push(q ? `/events?q=${encodeURIComponent(q)}` : "/events");
   }
 
+<<<<<<< HEAD
   return <header ref={headerRef} className={`site-header mongkol-header${pathname === "/" ? " home-header" : ""}`} data-overlay-open={menuOpen || searchOpen}>
+=======
+  return <header className="site-header mongkol-header">
+>>>>>>> master
     <div className="header-inner">
       <Link
         href="/"
@@ -152,14 +161,22 @@ export function SiteHeader({
           {searchOpen ? <X size={19} /> : <Search size={19} />}
         </button>
         {!session ? (
+<<<<<<< HEAD
           <Link href="/login" className="button header-auth header-login-btn">
+=======
+          <Link href="/login" className="button button-outline header-auth">
+>>>>>>> master
             <UserRound size={17} />
             <span>เข้าสู่ระบบ</span>
           </Link>
         ) : (
           <Link
             href="/account"
+<<<<<<< HEAD
             className="button header-auth header-user-pill"
+=======
+            className="button button-outline header-auth header-user-pill"
+>>>>>>> master
             title={`โปรไฟล์ของ ${session.user.name}`}
           >
             <UserRound size={17} />
@@ -208,7 +225,11 @@ export function SiteHeader({
                         src={event.posterUrl || "/concert-hero.png"}
                         alt=""
                         width={48}
+<<<<<<< HEAD
                         height={58}
+=======
+                        height={72}
+>>>>>>> master
                         unoptimized={!!event.posterUrl?.startsWith("https:")}
                       />
                       <div className="header-search-item-info">

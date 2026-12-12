@@ -12,6 +12,10 @@ import {
   Check,
   CheckCircle2,
   Copy,
+<<<<<<< HEAD
+=======
+  KeyRound,
+>>>>>>> master
   MapPin,
   Maximize2,
   Mic2,
@@ -69,8 +73,11 @@ function TicketCard3DFaces({
   checkInPending,
   onStaffCheckIn,
 }: TicketCardFaceProps) {
+<<<<<<< HEAD
   const isTable = data.sellingMode === "TABLE";
   const admissionLabel = isTable ? "ที่นั่ง" : "สิทธิ์";
+=======
+>>>>>>> master
   return (
     <div className="vticket-card-3d">
       {/* FRONT OF TICKET: Table Pass & Event Overview */}
@@ -85,12 +92,21 @@ function TicketCard3DFaces({
               <div>
                 <strong>
                   {checkedInCount === 0
+<<<<<<< HEAD
                     ? `ENTRY PASS · บัตรเข้างาน (${totalSeats} ${admissionLabel})`
                     : `ACTIVE PASS · เช็กอินแล้ว ${checkedInCount} / ${totalSeats} ${admissionLabel}`}
                 </strong>
                 <small>
                   {checkedInCount === 0
                     ? `ยังไม่เช็กอิน · พลิกหลังบัตรเพื่อแสดงข้อมูลตรวจเข้างาน (${totalSeats} สิทธิ์)`
+=======
+                    ? `TABLE PASS · บัตรประจำโต๊ะ (${totalSeats} ที่นั่ง)`
+                    : `ACTIVE TABLE PASS · เช็กอินแล้ว ${checkedInCount} / ${totalSeats} ที่นั่ง`}
+                </strong>
+                <small>
+                  {checkedInCount === 0
+                    ? `ยังไม่เช็กอิน · แคปหน้าจอบัตรนี้ส่งให้เพื่อนร่วมโต๊ะ (ใช้เข้างานได้รวม ${totalSeats} ครั้ง)`
+>>>>>>> master
                     : `ยังใช้เข้างานต่อได้อีก ${remainingSeats} ท่าน · พลิกหลังบัตรเพื่อแสดง QR Code หรือรหัส 8 หลัก`}
                 </small>
               </div>
@@ -100,7 +116,11 @@ function TicketCard3DFaces({
               <AlertTriangle size={20} />
               <div>
                 <strong>
+<<<<<<< HEAD
                   ใช้สิทธิ์ครบแล้ว · เข้างานครบทั้ง {totalSeats} สิทธิ์
+=======
+                  ALL SEATS CHECKED IN · โต๊ะนี้เข้างานครบทั้ง {totalSeats} ที่นั่งแล้ว
+>>>>>>> master
                 </strong>
                 <small>
                   เช็กอินครบ {checkedInCount} / {totalSeats} ท่าน ล่าสุดเมื่อ{" "}
@@ -116,7 +136,12 @@ function TicketCard3DFaces({
               <div>
                 <strong>INVALID / REVOKED · บัตรนี้ไม่สามารถใช้งานได้</strong>
                 <small>
+<<<<<<< HEAD
                   สถานะบัตร: {data.status} · สถานะใบจอง: {data.booking.status}
+=======
+                  สถานะบัตร: {data.status} · สถานะใบจอง:{" "}
+                  {data.booking.status}
+>>>>>>> master
                 </small>
               </div>
             </>
@@ -127,7 +152,11 @@ function TicketCard3DFaces({
           <div className="vticket-event-header">
             <div className="vticket-card-chip-row">
               <div className="section-kicker" style={{ marginBottom: 0 }}>
+<<<<<<< HEAD
                 <span /> OFFICIAL ENTRY PASS
+=======
+                <span /> OFFICIAL TABLE PASS · 1 TABLE = 1 TICKET
+>>>>>>> master
               </div>
               <div className="vticket-chip" aria-hidden="true" />
             </div>
@@ -152,6 +181,7 @@ function TicketCard3DFaces({
 
           <div className="vticket-info-grid">
             <div className="vticket-info-box highlight">
+<<<<<<< HEAD
               <small>{isTable ? "โต๊ะที่จอง" : "โซน / รายการที่จอง"}</small>
               <strong>{data.itemLabel}</strong>
               <span>
@@ -164,10 +194,21 @@ function TicketCard3DFaces({
               <small>สิทธิ์เข้างาน</small>
               <strong>
                 เข้าแล้ว {checkedInCount} / {totalSeats} {admissionLabel}
+=======
+              <small>โต๊ะที่จอง (TABLE)</small>
+              <strong>{data.itemLabel}</strong>
+              <span>1 บัตรใช้ร่วมกันทั้งโต๊ะ</span>
+            </div>
+            <div className="vticket-info-box highlight">
+              <small>สิทธิ์เข้างานของโต๊ะ (SEATS)</small>
+              <strong>
+                เข้าแล้ว {checkedInCount} / {totalSeats} ที่นั่ง
+>>>>>>> master
               </strong>
               <span>คงเหลือเข้างานได้อีก {remainingSeats} ท่าน</span>
             </div>
             <div className="vticket-info-box">
+<<<<<<< HEAD
               <small>โซนเข้างาน</small>
               <strong>{data.zoneName || data.event.venue}</strong>
               <span>
@@ -182,13 +223,28 @@ function TicketCard3DFaces({
               <small>ชื่อผู้จอง</small>
               <strong>{data.holderName}</strong>
               <span>แสดงข้อมูลทั่วไปของการจอง</span>
+=======
+              <small>รหัสบัตร 8 หลัก (PASS CODE)</small>
+              <strong className="vticket-mono-code">{ticketCode}</strong>
+              <span>ใบจอง {data.booking.bookingNumber}</span>
+            </div>
+            <div className="vticket-info-box">
+              <small>ชื่อผู้จองโต๊ะ (HOLDER)</small>
+              <strong>{data.holderName}</strong>
+              <span>แคปหน้าจอส่งให้เพื่อนในโต๊ะได้</span>
+>>>>>>> master
             </div>
           </div>
 
           <div className="vticket-front-footer">
             <div className="vticket-seal-Preview">
+<<<<<<< HEAD
               <ShieldCheck size={15} />
               <span>แสดงหลังบัตรเมื่อตรวจเข้างาน</span>
+=======
+              <KeyRound size={15} />
+              <span>รหัสตรวจเข้างาน: {ticketCode}</span>
+>>>>>>> master
             </div>
             <button
               type="button"
@@ -196,7 +252,11 @@ function TicketCard3DFaces({
               onClick={() => onFlip(true)}
             >
               <QrCode size={16} />
+<<<<<<< HEAD
               <span>พลิกดูข้อมูลตรวจเข้างาน</span>
+=======
+              <span>พลิกดูหลังบัตร (QR Code & รหัส 8 หลัก)</span>
+>>>>>>> master
             </button>
           </div>
         </div>
@@ -211,8 +271,13 @@ function TicketCard3DFaces({
           <div className="vticket-live-dot" />
           <Sparkles size={15} />
           <span>
+<<<<<<< HEAD
             STAFF CHECK-IN PASS · {data.itemLabel} · เช็กอินแล้ว{" "}
             {checkedInCount}/{totalSeats} สิทธิ์
+=======
+            STAFF CHECK-IN PASS · โต๊ะ {data.itemLabel} · เช็กอินแล้ว{" "}
+            {checkedInCount}/{totalSeats} ที่นั่ง
+>>>>>>> master
           </span>
         </div>
 
@@ -225,7 +290,11 @@ function TicketCard3DFaces({
                   size={132}
                   marginSize={2}
                   level="M"
+<<<<<<< HEAD
                   title={`QR Code เข้างาน ${data.itemLabel}`}
+=======
+                  title={`QR Code เข้างาน โต๊ะ ${data.itemLabel} (${ticketCode})`}
+>>>>>>> master
                 />
               </div>
               <span className="vticket-qr-caption">
@@ -261,16 +330,25 @@ function TicketCard3DFaces({
               <div className="vticket-seat-progress-box">
                 <div className="vticket-seat-progress-head">
                   <small>
+<<<<<<< HEAD
                     <Users
                       size={13}
                       style={{ display: "inline", marginRight: 4 }}
                     />
                     จำนวนครั้งที่ตรวจเข้างานของบัตรนี้
+=======
+                    <Users size={13} style={{ display: "inline", marginRight: 4 }} />
+                    จำนวนครั้งที่ตรวจเข้างานของโต๊ะนี้
+>>>>>>> master
                   </small>
                   <strong
                     className={`vticket-seat-counter-badge ${remainingSeats === 0 ? "is-full" : ""}`}
                   >
+<<<<<<< HEAD
                     {checkedInCount} / {totalSeats} สิทธิ์
+=======
+                    {checkedInCount} / {totalSeats} ที่นั่ง
+>>>>>>> master
                   </strong>
                 </div>
                 <div className="vticket-seat-pills">
@@ -287,8 +365,13 @@ function TicketCard3DFaces({
                   })}
                 </div>
                 <p className="vticket-share-hint">
+<<<<<<< HEAD
                   บัตรนี้ใช้เข้างานได้ {totalSeats} ท่าน เจ้าหน้าที่สแกน QR
                   หรือกรอกรหัสยืนยัน 1 ครั้งต่อ 1 ท่าน จนครบ {totalSeats} ครั้ง
+=======
+                  มาด้วยกัน {totalSeats} ท่าน ใช้บัตรใบเดียวนี้ร่วมกันได้โดยแคปหน้าจอส่งให้เพื่อน
+                  เจ้าหน้าที่สแกน QR หรือกรอกรหัส <strong>{ticketCode}</strong> ยืนยัน 1 ครั้งต่อ 1 ท่าน จนครบ {totalSeats} ครั้ง
+>>>>>>> master
                 </p>
               </div>
             </div>
@@ -308,7 +391,10 @@ function TicketCard3DFaces({
             isStaff &&
             data.status === "ACTIVE" &&
             data.valid &&
+<<<<<<< HEAD
             data.canCheckIn !== false &&
+=======
+>>>>>>> master
             remainingSeats > 0 ? (
               <button
                 type="button"
@@ -316,7 +402,11 @@ function TicketCard3DFaces({
                 disabled={checkInPending}
                 onClick={onStaffCheckIn}
               >
+<<<<<<< HEAD
                 <CheckCircle2 size={16} aria-hidden="true" />
+=======
+                <CheckCircle2 size={16} />
+>>>>>>> master
                 <span>
                   {checkInPending
                     ? "กำลังบันทึกเข้างาน..."
@@ -358,9 +448,13 @@ export function VerifiedTicketFlipCard({
   const remainingSeats =
     data.remainingAdmissions ?? Math.max(0, totalSeats - checkedInCount);
   const ticketCode =
+<<<<<<< HEAD
     data.ticketCode ||
     data.verification.ticketCode ||
     data.verification.verificationCode;
+=======
+    data.ticketCode || data.verification.ticketCode || data.verification.verificationCode;
+>>>>>>> master
 
   const statusTone: "valid" | "used" | "invalid" =
     data.status === "ACTIVE" && data.valid && remainingSeats > 0
@@ -430,12 +524,18 @@ export function VerifiedTicketFlipCard({
   }
 
   // Keep true 1.586:1 credit-card proportions at any viewport width by scaling a 720x454 virtual pass below 720px.
+<<<<<<< HEAD
   const isScaled =
     sceneWidth !== null && sceneWidth > 0 && sceneWidth < CARD_VIRTUAL_WIDTH;
   const inlineScale = isScaled ? sceneWidth / CARD_VIRTUAL_WIDTH : 1;
   const scaledHeight = isScaled
     ? Math.round(sceneWidth / CARD_ASPECT_RATIO)
     : undefined;
+=======
+  const isScaled = sceneWidth !== null && sceneWidth > 0 && sceneWidth < CARD_VIRTUAL_WIDTH;
+  const inlineScale = isScaled ? sceneWidth / CARD_VIRTUAL_WIDTH : 1;
+  const scaledHeight = isScaled ? Math.round(sceneWidth / CARD_ASPECT_RATIO) : undefined;
+>>>>>>> master
 
   // In full-screen pass mode, auto-rotate 90deg on portrait phones so the horizontal card aligns with the long screen edge.
   const isPortraitViewport = viewport.width < viewport.height;
@@ -446,12 +546,19 @@ export function VerifiedTicketFlipCard({
     ? Math.min(1.25, availW / CARD_VIRTUAL_HEIGHT, availH / CARD_VIRTUAL_WIDTH)
     : Math.min(1.3, availW / CARD_VIRTUAL_WIDTH, availH / CARD_VIRTUAL_HEIGHT);
   const overlayVisualW = Math.round(
+<<<<<<< HEAD
     (isPortraitViewport ? CARD_VIRTUAL_HEIGHT : CARD_VIRTUAL_WIDTH) *
       overlayScale,
   );
   const overlayVisualH = Math.round(
     (isPortraitViewport ? CARD_VIRTUAL_WIDTH : CARD_VIRTUAL_HEIGHT) *
       overlayScale,
+=======
+    (isPortraitViewport ? CARD_VIRTUAL_HEIGHT : CARD_VIRTUAL_WIDTH) * overlayScale,
+  );
+  const overlayVisualH = Math.round(
+    (isPortraitViewport ? CARD_VIRTUAL_WIDTH : CARD_VIRTUAL_HEIGHT) * overlayScale,
+>>>>>>> master
   );
 
   const sharedFaceProps: TicketCardFaceProps = {
@@ -609,10 +716,16 @@ export function TicketVerificationView({ token }: { token: string }) {
           <div className="section-kicker" style={{ marginBottom: 8 }}>
             <span /> TABLE ENTRY PASS
           </div>
+<<<<<<< HEAD
           <h1>บัตรสำหรับเข้างาน</h1>
           <p className="muted" style={{ marginTop: 6 }}>
             ด้านหน้าแสดงข้อมูลทั่วไป · พลิกด้านหลังเพื่อแสดง QR Code
             หรือรหัสบัตรให้เจ้าหน้าที่ตรวจเข้างาน
+=======
+          <h1>บัตรประจำโต๊ะสำหรับเข้างาน</h1>
+          <p className="muted" style={{ marginTop: 6 }}>
+            1 โต๊ะใช้บัตรใบเดียวร่วมกันได้ทุกที่นั่ง · พลิกด้านหลังบัตรเพื่อแสดง QR Code หรือรหัสบัตร 8 หลักให้เจ้าหน้าที่ตรวจเข้างาน
+>>>>>>> master
           </p>
         </div>
 

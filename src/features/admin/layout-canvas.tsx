@@ -40,7 +40,10 @@ import type {
   EventData,
   LayoutObject,
   Unit,
+<<<<<<< HEAD
   Zone,
+=======
+>>>>>>> master
   VenueLayout,
 } from "@/lib/client-types";
 import { ErrorNotice, Field } from "@/components/ui";
@@ -59,7 +62,10 @@ import {
   snapToGrid,
 } from "./table-grid-helpers";
 import { WordGridPicker } from "./word-grid-picker";
+<<<<<<< HEAD
 import { ZoneForm } from "./zone-form";
+=======
+>>>>>>> master
 
 const typeLabels: Record<LayoutObject["type"], string> = {
   stage: "เวที",
@@ -67,7 +73,11 @@ const typeLabels: Record<LayoutObject["type"], string> = {
   service: "อื่น ๆ",
   label: "อื่น ๆ",
   aisle: "อื่น ๆ",
+<<<<<<< HEAD
   zone: "โซน",
+=======
+  zone: "อื่น ๆ",
+>>>>>>> master
   table: "โต๊ะ",
   seat: "ที่นั่ง",
 };
@@ -93,7 +103,10 @@ type MarqueeRect = {
 function Shape({
   object,
   unit,
+<<<<<<< HEAD
   zoneInfo,
+=======
+>>>>>>> master
   selected,
   isPrimarySelected,
   gridStep,
@@ -106,7 +119,10 @@ function Shape({
 }: {
   object: LayoutObject;
   unit?: Unit;
+<<<<<<< HEAD
   zoneInfo?: { priceSatang?: number; capacity?: number };
+=======
+>>>>>>> master
   selected: boolean;
   isPrimarySelected: boolean;
   gridStep: number;
@@ -127,6 +143,7 @@ function Shape({
     }
   }, [isPrimarySelected]);
 
+<<<<<<< HEAD
   const isBookable =
     object.type === "zone"
       ? Boolean(object.zoneId)
@@ -141,6 +158,15 @@ function Shape({
         : "#443414"
       : object.type === "stage"
         ? "#46323c"
+=======
+  const fill =
+    object.type === "stage"
+      ? "#46323c"
+      : object.type === "table" || object.type === "seat"
+        ? unit
+          ? "#183c31"
+          : "#443414"
+>>>>>>> master
         : object.type === "entrance"
           ? "#253248"
           : "#30303b";
@@ -209,7 +235,11 @@ function Shape({
             radiusX={object.width / 2}
             radiusY={object.height / 2}
             fill={fill}
+<<<<<<< HEAD
             stroke={selected ? "#fb7185" : isBookable ? "#318669" : "#60606b"}
+=======
+            stroke={selected ? "#fb7185" : unit ? "#318669" : "#60606b"}
+>>>>>>> master
             strokeWidth={selected ? 2.5 : 1}
           />
         ) : (
@@ -217,7 +247,11 @@ function Shape({
             width={object.width}
             height={object.height}
             fill={fill}
+<<<<<<< HEAD
             stroke={selected ? "#fb7185" : isBookable ? "#318669" : "#60606b"}
+=======
+            stroke={selected ? "#fb7185" : unit ? "#318669" : "#60606b"}
+>>>>>>> master
             strokeWidth={selected ? 2.5 : 1}
             cornerRadius={6}
           />
@@ -226,9 +260,13 @@ function Shape({
           text={
             unit
               ? `${unit.code}\n${unit.admissionCount} ที่ · ฿${Math.round(unit.priceSatang / 100).toLocaleString("th-TH")}`
+<<<<<<< HEAD
               : object.type === "zone" && zoneInfo?.priceSatang
                 ? `${object.name || object.code}\n฿${Math.round(zoneInfo.priceSatang / 100).toLocaleString("th-TH")} / ใบ${zoneInfo.capacity ? ` · ${zoneInfo.capacity} ใบ` : ""}`
                 : object.name || object.code
+=======
+              : object.name || object.code
+>>>>>>> master
           }
           width={object.width}
           height={object.height}
@@ -236,7 +274,11 @@ function Shape({
           verticalAlign="middle"
           fontFamily="Noto Sans Thai Variable"
           fontSize={object.type === "stage" ? 20 : unit ? 10 : 13}
+<<<<<<< HEAD
           lineHeight={1.25}
+=======
+          lineHeight={1.2}
+>>>>>>> master
           fill="#f4f4f5"
           padding={3}
           listening={false}
@@ -300,7 +342,11 @@ export default function LayoutCanvas({
 
   // Active helper panel: "grid" (Word-style add table grid) | "arrange" (auto-arrange existing tables) | null
   const [activeToolPanel, setActiveToolPanel] = useState<
+<<<<<<< HEAD
     "grid" | "arrange" | "zone" | null
+=======
+    "grid" | "arrange" | null
+>>>>>>> master
   >(null);
 
   const defaults = useMemo(() => getLastTableDefaults(units), [units]);
@@ -325,6 +371,7 @@ export default function LayoutCanvas({
   const [unitDraftPrice, setUnitDraftPrice] = useState<Record<string, string>>(
     {},
   );
+<<<<<<< HEAD
   const [zoneDraftName, setZoneDraftName] = useState<Record<string, string>>(
     {},
   );
@@ -339,6 +386,8 @@ export default function LayoutCanvas({
     Record<string, number>
   >({});
   const [localZones, setLocalZones] = useState<Zone[]>([]);
+=======
+>>>>>>> master
   const [batchSelectedSeats, setBatchSelectedSeats] = useState("4");
   const [batchSelectedPrice, setBatchSelectedPrice] = useState("2400");
   const [newTableSeats, setNewTableSeats] = useState(
@@ -845,7 +894,12 @@ export default function LayoutCanvas({
     const selectedSet = new Set(selectedIds);
     const targetTables = naturalSortByCode(
       layout.geometry.objects.filter(
+<<<<<<< HEAD
         (o) => o.type === "table" && (!onlySelected || selectedSet.has(o.id)),
+=======
+        (o) =>
+          o.type === "table" && (!onlySelected || selectedSet.has(o.id)),
+>>>>>>> master
       ),
     );
     if (targetTables.length === 0) {
@@ -1036,6 +1090,13 @@ export default function LayoutCanvas({
   }
 
   async function publish() {
+<<<<<<< HEAD
+=======
+    if (dirty) {
+      mutation.setError(new Error("กรุณาบันทึกร่างก่อนเผยแพร่"));
+      return;
+    }
+>>>>>>> master
     if (
       !window.confirm(
         "เผยแพร่ผังเวอร์ชันใหม่สำหรับการจองใหม่? รายการจองเดิมยังใช้ผังเวอร์ชันเดิม",
@@ -1043,6 +1104,7 @@ export default function LayoutCanvas({
     )
       return;
     try {
+<<<<<<< HEAD
       let currentVersion = layout.version ?? layout.revision ?? 0;
       if (dirty) {
         const savedResult = await mutation.run<
@@ -1060,11 +1122,17 @@ export default function LayoutCanvas({
         currentVersion =
           savedResult.version ?? savedResult.revision ?? currentVersion;
       }
+=======
+>>>>>>> master
       const result = await mutation.run<{
         draftVersion: number;
         warnings: string[];
       }>(`/api/admin/events/${eventId}/layout/publish`, {
+<<<<<<< HEAD
         version: currentVersion,
+=======
+        version: layout.version ?? layout.revision ?? 0,
+>>>>>>> master
       });
       const fresh = {
         ...layout,
@@ -1079,6 +1147,7 @@ export default function LayoutCanvas({
     } catch {}
   }
 
+<<<<<<< HEAD
   const mergedZones = useMemo(() => {
     const map = new Map<string, Zone>();
     for (const z of event.zones ?? []) map.set(z.id, z);
@@ -1129,6 +1198,11 @@ export default function LayoutCanvas({
     setSelectedIds([object.id]);
     setMessage("วางโซนแล้ว กรุณาจัดตำแหน่ง บันทึกร่าง และเผยแพร่ผัง");
   }
+=======
+  const tableObjectsCount = layout.geometry.objects.filter(
+    (o) => o.type === "table",
+  ).length;
+>>>>>>> master
 
   return (
     <>
@@ -1160,10 +1234,17 @@ export default function LayoutCanvas({
           <button
             className="button button-small"
             onClick={publish}
+<<<<<<< HEAD
             disabled={mutation.pending}
           >
             <Upload size={15} />
             {dirty ? "บันทึกและเผยแพร่ผัง" : "เผยแพร่ผัง"}
+=======
+            disabled={dirty || mutation.pending}
+          >
+            <Upload size={15} />
+            เผยแพร่ผัง
+>>>>>>> master
           </button>
         </div>
       </div>
@@ -1208,6 +1289,7 @@ export default function LayoutCanvas({
           </button>
         </div>
       ) : null}
+<<<<<<< HEAD
       {activeToolPanel === "zone" && !preview ? (
         <div className="stack" style={{ marginBottom: 18 }}>
           {(() => {
@@ -1273,11 +1355,16 @@ export default function LayoutCanvas({
             }))
           }
         />
+=======
+      {preview ? (
+        <VenueView layout={layout} units={units} tablesOnly />
+>>>>>>> master
       ) : (
         <>
           <div className="editor-toolbar">
             <button
               type="button"
+<<<<<<< HEAD
               className={`button button-small ${activeToolPanel === "zone" ? "" : "button-outline"}`}
               onClick={() =>
                 setActiveToolPanel((v) => (v === "zone" ? null : "zone"))
@@ -1287,6 +1374,8 @@ export default function LayoutCanvas({
             </button>
             <button
               type="button"
+=======
+>>>>>>> master
               className={`button button-small ${activeToolPanel === "grid" ? "" : "button-outline"}`}
               onClick={() =>
                 setActiveToolPanel((v) => (v === "grid" ? null : "grid"))
@@ -1302,8 +1391,12 @@ export default function LayoutCanvas({
               onClick={() => void addSingleTableAuto()}
             >
               <Plus size={13} />
+<<<<<<< HEAD
               โต๊ะเดี่ยว ({formatTableCode(gridPrefix || "T", nextAutoStartNum)}
               )
+=======
+              โต๊ะเดี่ยว ({formatTableCode(gridPrefix || "T", nextAutoStartNum)})
+>>>>>>> master
             </button>
 
             <span className="editor-toolbar-divider" aria-hidden />
@@ -1480,7 +1573,11 @@ export default function LayoutCanvas({
                   </h3>
                   <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
                     ระบุจำนวนที่นั่งและราคาของโต๊ะชุดนี้ แล้วเลือกตาราง{" "}
+<<<<<<< HEAD
                     <strong>แถว × โต๊ะต่อแถว</strong>{" "}
+=======
+                    <strong>แถว × โต๊ะต่อแถว</strong> เหมือนใน Microsoft Word
+>>>>>>> master
                     ระบบจะรันเลขโต๊ะต่อเนื่องและวางลงผังให้ทันที
                   </p>
                 </div>
@@ -1495,16 +1592,28 @@ export default function LayoutCanvas({
 
               {event.status !== "DRAFT" ? (
                 <div className="notice" style={{ marginBottom: 14 }}>
+<<<<<<< HEAD
                   อีเวนท์นี้อยู่ในสถานะเปิดขาย/ปิดขายแล้ว
                   หากต้องการเพิ่มโต๊ะใหม่ในฐานข้อมูล กรุณาปิดการขายและกด
                   “กลับเป็นฉบับร่าง” ในหน้ารายละเอียดงานก่อน
+=======
+                  อีเวนท์นี้อยู่ในสถานะเปิดขาย/ปิดขายแล้ว หากต้องการเพิ่มโต๊ะใหม่ในฐานข้อมูล
+                  กรุณาปิดการขายและกด “กลับเป็นฉบับร่าง” ในหน้ารายละเอียดงานก่อน
+>>>>>>> master
                 </div>
               ) : null}
 
               <div className="editor-grid-builder-layout">
                 <div className="stack-sm">
                   <div className="form-grid">
+<<<<<<< HEAD
                     <Field label="คำนำหน้ารหัส (Prefix)" hint="เช่น T, VIP, A">
+=======
+                    <Field
+                      label="คำนำหน้ารหัส (Prefix)"
+                      hint="เช่น T, VIP, A"
+                    >
+>>>>>>> master
                       <input
                         value={gridPrefix}
                         onChange={(e) => setGridPrefix(e.target.value)}
@@ -1574,9 +1683,13 @@ export default function LayoutCanvas({
                       disabled={
                         unitMutation.pending || event.status !== "DRAFT"
                       }
+<<<<<<< HEAD
                       onClick={() =>
                         createAndPlaceTableGrid(gridRows, gridCols)
                       }
+=======
+                      onClick={() => createAndPlaceTableGrid(gridRows, gridCols)}
+>>>>>>> master
                     >
                       <Grid3X3 size={15} />
                       {unitMutation.pending
@@ -1660,10 +1773,14 @@ export default function LayoutCanvas({
                       value={arrangeCols}
                       onChange={(e) =>
                         setArrangeCols(
+<<<<<<< HEAD
                           Math.max(
                             1,
                             Math.min(20, Number(e.target.value) || 6),
                           ),
+=======
+                          Math.max(1, Math.min(20, Number(e.target.value) || 6)),
+>>>>>>> master
                         )
                       }
                     />
@@ -2003,24 +2120,32 @@ export default function LayoutCanvas({
                     )}
                     {/* Center crosshair subtle guide lines */}
                     <Line
+<<<<<<< HEAD
                       points={[
                         layout.width / 2,
                         0,
                         layout.width / 2,
                         layout.height,
                       ]}
+=======
+                      points={[layout.width / 2, 0, layout.width / 2, layout.height]}
+>>>>>>> master
                       stroke="#fb718526"
                       strokeWidth={1}
                       dash={[6, 6]}
                       listening={false}
                     />
                     <Line
+<<<<<<< HEAD
                       points={[
                         0,
                         layout.height / 2,
                         layout.width,
                         layout.height / 2,
                       ]}
+=======
+                      points={[0, layout.height / 2, layout.width, layout.height / 2]}
+>>>>>>> master
                       stroke="#fb718526"
                       strokeWidth={1}
                       dash={[6, 6]}
@@ -2032,6 +2157,7 @@ export default function LayoutCanvas({
                         isSelected &&
                         groupDragOffset &&
                         groupDragOffset.anchorId !== object.id;
+<<<<<<< HEAD
                       const zoneObj =
                         object.type === "zone" && object.zoneId
                           ? mergedZones.find((z) => z.id === object.zoneId)
@@ -2055,6 +2181,8 @@ export default function LayoutCanvas({
                               (p) => p.zoneId === object.zoneId,
                             ) ?? zoneObj?.pools?.[0]
                           : undefined;
+=======
+>>>>>>> master
                       return (
                         <Shape
                           key={object.id}
@@ -2064,6 +2192,7 @@ export default function LayoutCanvas({
                               ? units.find((u) => u.id === object.unitId)
                               : undefined
                           }
+<<<<<<< HEAD
                           zoneInfo={
                             object.type === "zone"
                               ? {
@@ -2073,6 +2202,8 @@ export default function LayoutCanvas({
                                 }
                               : undefined
                           }
+=======
+>>>>>>> master
                           selected={isSelected}
                           isPrimarySelected={
                             selectedIds.length === 1 && isSelected
@@ -2156,9 +2287,14 @@ export default function LayoutCanvas({
               </div>
               <p className="editor-help">
                 <strong>วิธีเลือกหลาย Object:</strong> ลากเมาส์คลุมบนพื้นที่ว่าง
+<<<<<<< HEAD
                 หรือกด <code>Ctrl + Click</code> ที่แต่ละ Object ·
                 ลากย้ายพร้อมกันทั้งกลุ่มได้ทันที · กดปุ่ม{" "}
                 <strong>“จัดทุก Object อยู่กึ่งกลางผัง (ทั้งชุด)”</strong>{" "}
+=======
+                หรือกด <code>Ctrl + Click</code> ที่แต่ละ Object · ลากย้ายพร้อมกันทั้งกลุ่มได้ทันที ·
+                กดปุ่ม <strong>“จัดทุก Object อยู่กึ่งกลางผัง (ทั้งชุด)”</strong>{" "}
+>>>>>>> master
                 เพื่อเลื่อนผังทั้งหมดให้อยู่ตรงกลางโดยรักษารูปขบวนเดิม
               </p>
             </div>
@@ -2170,8 +2306,12 @@ export default function LayoutCanvas({
                   <div className="panel stack-sm" style={{ padding: 14 }}>
                     <strong>เลือกอยู่ {selectedIds.length} รายการ</strong>
                     <p className="muted" style={{ fontSize: 12 }}>
+<<<<<<< HEAD
                       สามารถลากย้ายพร้อมกันทั้งกลุ่ม ใช้ปุ่มลูกศรเลื่อน
                       หรือจัดแนวจากแถบด้านบนได้ทันที
+=======
+                      สามารถลากย้ายพร้อมกันทั้งกลุ่ม ใช้ปุ่มลูกศรเลื่อน หรือจัดแนวจากแถบด้านบนได้ทันที
+>>>>>>> master
                     </p>
                     <button
                       type="button"
@@ -2365,8 +2505,13 @@ export default function LayoutCanvas({
                                 )
                                 .map((u) => (
                                   <option key={u.id} value={u.id}>
+<<<<<<< HEAD
                                     {u.code} · {u.name} ({u.admissionCount} ที่
                                     · ฿
+=======
+                                    {u.code} · {u.name} ({u.admissionCount} ที่ ·{" "}
+                                    ฿
+>>>>>>> master
                                     {Math.round(
                                       u.priceSatang / 100,
                                     ).toLocaleString("th-TH")}
@@ -2629,6 +2774,7 @@ export default function LayoutCanvas({
                           return null;
                         })()}
                       </>
+<<<<<<< HEAD
                     ) : primarySelected.type === "zone" &&
                       primarySelected.zoneId ? (
                       (() => {
@@ -2767,6 +2913,8 @@ export default function LayoutCanvas({
                           </div>
                         );
                       })()
+=======
+>>>>>>> master
                     ) : null}
                     <Field label="รูปทรง">
                       <select

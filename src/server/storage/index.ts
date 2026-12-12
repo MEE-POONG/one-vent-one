@@ -20,12 +20,16 @@ export function storageRoot() {
       "ต้องตั้งค่าที่เก็บหลักฐานถาวรสำหรับระบบจริง",
       503,
     );
+<<<<<<< HEAD
   // Uploads are runtime data, not build inputs. Tracing this dynamic root makes
   // Turbopack watch the whole checkout, including database and generated files.
   return path.resolve(
     /* turbopackIgnore: true */ process.env.STORAGE_DIRECTORY ||
       ".data/private-assets",
   );
+=======
+  return path.resolve(process.env.STORAGE_DIRECTORY || ".data/private-assets");
+>>>>>>> master
 }
 function filePath(key: string) {
   invariant(
@@ -34,7 +38,11 @@ function filePath(key: string) {
     "รหัสไฟล์ไม่ถูกต้อง",
     422,
   );
+<<<<<<< HEAD
   return path.join(/* turbopackIgnore: true */ storageRoot(), key);
+=======
+  return path.join(storageRoot(), key);
+>>>>>>> master
 }
 export async function uploadEvidence(
   actor: Actor,
@@ -154,9 +162,13 @@ export async function privateAsset(actor: Actor, id: string) {
     "ไม่พบไฟล์นี้",
     404,
   );
+<<<<<<< HEAD
   const bytes = await readFile(
     /* turbopackIgnore: true */ filePath(asset.storageKey),
   );
+=======
+  const bytes = await readFile(filePath(asset.storageKey));
+>>>>>>> master
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": asset.mime,

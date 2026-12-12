@@ -347,7 +347,11 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
   return (
     <>
       <PageHeading
+<<<<<<< HEAD
         title="จัดการโต๊ะ โซน และราคา"
+=======
+        title="จัดการโต๊ะและราคา"
+>>>>>>> master
         description={event?.title}
         action={
           <Link
@@ -376,6 +380,7 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
       ) : null}
       {event ? (
         <div className="stack">
+<<<<<<< HEAD
           {(event.zones ?? [])
             .filter((zone) => zone.sellingMode === "GENERAL_ADMISSION")
             .map((zone) => {
@@ -497,6 +502,11 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
             <div className="notice">
               เพิ่ม/ลบโต๊ะได้เฉพาะอีเวนท์ฉบับร่าง
               อีเวนท์นี้ยังปรับราคาและจำนวนที่นั่งของชุดโต๊ะ
+=======
+          {event.status !== "DRAFT" ? (
+            <div className="notice">
+              เพิ่ม/ลบโต๊ะได้เฉพาะอีเวนท์ฉบับร่าง อีเวนท์นี้ยังปรับราคาและจำนวนที่นั่งของชุดโต๊ะ
+>>>>>>> master
               หรือเปิด/ปิดโต๊ะที่ไม่มีผู้จองได้ หากต้องการเพิ่มจำนวนโต๊ะใหม่
               ให้ปิดการขายแล้วกด “กลับเป็นฉบับร่าง” ที่หน้ารายละเอียดงาน
             </div>
@@ -562,10 +572,14 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
                         {tier.codes.length} โต๊ะ
                       </span>
                     </div>
+<<<<<<< HEAD
                     <small
                       className="muted"
                       style={{ display: "block", marginTop: 4 }}
                     >
+=======
+                    <small className="muted" style={{ display: "block", marginTop: 4 }}>
+>>>>>>> master
                       {tier.seats} ที่นั่ง/โต๊ะ · รหัส {tier.codes[0]}
                       {tier.codes.length > 1
                         ? ` – ${tier.codes[tier.codes.length - 1]}`
@@ -577,10 +591,14 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
             ) : null}
 
             {showBulkPrice ? (
+<<<<<<< HEAD
               <div
                 className="editor-popover-panel"
                 style={{ marginBottom: 22 }}
               >
+=======
+              <div className="editor-popover-panel" style={{ marginBottom: 22 }}>
+>>>>>>> master
                 <h3 style={{ fontSize: 15, marginBottom: 12 }}>
                   ปรับจำนวนที่นั่งและราคาขายแบบชุดโต๊ะ
                 </h3>
@@ -593,9 +611,13 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
                       value={bulkFromCode}
                       onChange={(e) => setBulkFromCode(e.target.value)}
                     >
+<<<<<<< HEAD
                       <option value="">
                         ตั้งแต่โต๊ะแรก ({sortedUnits[0]?.code})
                       </option>
+=======
+                      <option value="">ตั้งแต่โต๊ะแรก ({sortedUnits[0]?.code})</option>
+>>>>>>> master
                       {sortedUnits.map((u) => (
                         <option key={u.id} value={u.code}>
                           {u.code}
@@ -612,8 +634,12 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
                       onChange={(e) => setBulkToCode(e.target.value)}
                     >
                       <option value="">
+<<<<<<< HEAD
                         ถึงโต๊ะสุดท้าย (
                         {sortedUnits[sortedUnits.length - 1]?.code})
+=======
+                        ถึงโต๊ะสุดท้าย ({sortedUnits[sortedUnits.length - 1]?.code})
+>>>>>>> master
                       </option>
                       {sortedUnits.map((u) => (
                         <option key={u.id} value={u.code}>
@@ -647,9 +673,13 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
                       disabled={mutation.pending}
                       onClick={async () => {
                         const startIdx = bulkFromCode
+<<<<<<< HEAD
                           ? sortedUnits.findIndex(
                               (u) => u.code === bulkFromCode,
                             )
+=======
+                          ? sortedUnits.findIndex((u) => u.code === bulkFromCode)
+>>>>>>> master
                           : 0;
                         const endIdx = bulkToCode
                           ? sortedUnits.findIndex((u) => u.code === bulkToCode)
@@ -693,10 +723,14 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
             ) : null}
 
             {isDraft ? (
+<<<<<<< HEAD
               <div
                 className="editor-popover-panel"
                 style={{ marginBottom: 24 }}
               >
+=======
+              <div className="editor-popover-panel" style={{ marginBottom: 24 }}>
+>>>>>>> master
                 <div
                   className="tabs"
                   role="tablist"
@@ -864,9 +898,13 @@ export function InventoryEditor({ eventId }: { eventId: string }) {
                                 ),
                                 priceSatang: Math.max(
                                   100,
+<<<<<<< HEAD
                                   Math.round(
                                     (Number(priceInput) || 2400) * 100,
                                   ),
+=======
+                                  Math.round((Number(priceInput) || 2400) * 100),
+>>>>>>> master
                                 ),
                               },
                             ],

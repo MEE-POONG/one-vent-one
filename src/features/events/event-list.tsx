@@ -30,12 +30,16 @@ function TiltCard({ children }: { children: React.ReactNode }) {
 }
 
 function isPastEvent(event: EventData) {
+<<<<<<< HEAD
   const endMs = event.endsAt ? Date.parse(event.endsAt) : NaN;
   return (
     event.status === "COMPLETED" ||
     event.status === "CLOSED" ||
     (!Number.isNaN(endMs) && endMs <= Date.now())
   );
+=======
+  return event.status === "COMPLETED" || event.status === "CLOSED";
+>>>>>>> master
 }
 
 export function EventList({ initialQuery = "" }: { initialQuery?: string }) {

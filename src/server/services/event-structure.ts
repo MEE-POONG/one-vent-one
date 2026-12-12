@@ -303,6 +303,7 @@ export async function updateZone(
 ) {
   requireRoles(actor, "ADMIN");
   return idempotent(actor.id, `zone:edit:${zoneId}`, key, input, async (tx) => {
+<<<<<<< HEAD
     await fenceEvent(tx, eventId, input.eventVersion, EDITABLE);
     const event = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
     const zone = await tx.zone.findFirst({
@@ -445,6 +446,20 @@ export async function updateZone(
       where: { id: zoneId },
       include: { pools: true, ticketTypes: true },
     });
+=======
+    // Name and colour are display-only; booking snapshots keep their own copy.
+    await fenceEvent(tx, eventId, input.eventVersion, EDITABLE);
+    const result = await tx.zone.updateMany({
+      where: { id: zoneId, eventId },
+      data: { name: input.name, color: input.color },
+    });
+    invariant(result.count === 1, "NOT_FOUND", "ไม่พบโซน", 404);
+    await audit(tx, actor.id, "ZONE_UPDATE", "Zone", zoneId, undefined, {
+      name: input.name,
+      color: input.color,
+    });
+    return tx.zone.findUniqueOrThrow({ where: { id: zoneId } });
+>>>>>>> master
   });
 }
 
@@ -468,11 +483,15 @@ export async function deleteZone(
         include: {
           _count: { select: { units: true, ticketTypes: true } },
           pools: { select: { id: true } },
+<<<<<<< HEAD
           ticketTypes: { select: { id: true } },
+=======
+>>>>>>> master
         },
       });
       invariant(zone, "NOT_FOUND", "ไม่พบโซน", 404);
       invariant(
+<<<<<<< HEAD
         zone._count.units === 0,
         "INVALID_TRANSITION",
         "ลบหน่วยขายในโซนนี้ก่อน",
@@ -490,6 +509,20 @@ export async function deleteZone(
         "โซนนี้มีประวัติการจองแล้ว ไม่สามารถลบได้",
       );
       await tx.ticketType.deleteMany({ where: { id: { in: ticketTypeIds } } });
+=======
+        zone._count.units === 0 && zone._count.ticketTypes === 0,
+        "INVALID_TRANSITION",
+        "ลบหน่วยขายและประเภทบัตรในโซนนี้ก่อน",
+      );
+      const poolIds = zone.pools.map((p) => p.id);
+      invariant(
+        (await tx.capacityAllocation.count({
+          where: { poolId: { in: poolIds } },
+        })) === 0,
+        "INVALID_TRANSITION",
+        "โควตาของโซนนี้มีประวัติการจอง",
+      );
+>>>>>>> master
       await tx.capacityPool.deleteMany({ where: { id: { in: poolIds } } });
       await tx.zone.delete({ where: { id: zoneId } });
       const layoutObjectsRemoved = await pruneDraftLayout(tx, eventId, {

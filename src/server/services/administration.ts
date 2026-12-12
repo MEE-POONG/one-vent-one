@@ -2,13 +2,17 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import type { Actor } from "@/server/auth";
+<<<<<<< HEAD
 import { isDesignatedSuperAdminEmail } from "@/server/auth/super-admin";
+=======
+>>>>>>> master
 import { requireRoles } from "@/server/permissions";
 import { invariant } from "@/server/errors";
 import { idempotent } from "./idempotency";
 import { audit } from "./event-admin";
 import type { Prisma, Role } from "@prisma/client";
 import { type AccessLevel, businessInput, staffInput } from "@/shared/catalog";
+<<<<<<< HEAD
 import { contactInput } from "@/shared/contact";
 
 export async function updateContact(
@@ -42,6 +46,8 @@ export async function updateContact(
     return profile;
   });
 }
+=======
+>>>>>>> master
 
 export async function updateBusiness(
   actor: Actor,
@@ -50,6 +56,7 @@ export async function updateBusiness(
 ) {
   requireRoles(actor, "SUPER_ADMIN");
   return idempotent(actor.id, "business:update", key, input, async (tx) => {
+<<<<<<< HEAD
     const { bookingPolicy: _ignoredPolicy, ...fields } = input;
     void _ignoredPolicy;
     const standardPolicy = {
@@ -58,14 +65,24 @@ export async function updateBusiness(
       correctionHours: 24,
       terms: "ชำระเงินผ่าน QR Code อัตโนมัติภายใน 5 นาที หลังสร้างรายการจอง",
     };
+=======
+    const { bookingPolicy, ...fields } = input;
+>>>>>>> master
     const profile = await tx.businessProfile.update({
       where: { key: "primary" },
       data: {
         ...fields,
+<<<<<<< HEAD
         bookingPolicy: standardPolicy,
         holdMinutes: 5,
         reviewHours: 24,
         correctionHours: 24,
+=======
+        bookingPolicy,
+        holdMinutes: bookingPolicy.holdMinutes,
+        reviewHours: bookingPolicy.reviewHours,
+        correctionHours: bookingPolicy.correctionHours,
+>>>>>>> master
         version: { increment: 1 },
       },
     });
@@ -90,6 +107,7 @@ export async function updateStaff(
     );
     const before = await tx.user.findUnique({
       where: { id: input.userId },
+<<<<<<< HEAD
       select: { email: true, roles: true },
     });
     invariant(before, "NOT_FOUND", "ไม่พบผู้ใช้", 404);
@@ -100,6 +118,11 @@ export async function updateStaff(
       "ไม่สามารถลดสิทธิ์ผู้ดูแลสูงสุดหลักของระบบได้",
       403,
     );
+=======
+      select: { roles: true },
+    });
+    invariant(before, "NOT_FOUND", "ไม่พบผู้ใช้", 404);
+>>>>>>> master
     const user = await tx.user.update({
       where: { id: input.userId },
       data: { roles: rolesFor(input.role) },

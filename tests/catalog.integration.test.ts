@@ -318,6 +318,7 @@ test(
         { version: end.version, reason: "Integration test completed" },
         randomUUID(),
       );
+<<<<<<< HEAD
       await t.test(
         "standing zones create price and shared capacity atomically; desk filters before pagination",
         async () => {
@@ -456,6 +457,8 @@ test(
           );
         },
       );
+=======
+>>>>>>> master
       const splitEvent = await createEvent(
         admin,
         { ...input, slug: `subtable-${run}` },

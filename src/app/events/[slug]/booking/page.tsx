@@ -2,6 +2,10 @@ import { BookingPicker } from "@/features/booking/booking-picker";
 import { redirect } from "next/navigation";
 import { requireActor } from "@/server/auth";
 import { DomainError } from "@/server/errors";
+<<<<<<< HEAD
+=======
+import { meCoinMode } from "@/server/me-coin";
+>>>>>>> master
 export const metadata = { title: "เลือกโต๊ะและบัตร" };
 export default async function BookingPage({
   params,
@@ -17,5 +21,9 @@ export default async function BookingPage({
       `/login?next=${encodeURIComponent(`/events/${encodeURIComponent(slug)}/booking`)}`,
     );
   }
+<<<<<<< HEAD
   return <BookingPicker slug={slug} />;
+=======
+  return <BookingPicker slug={slug} paymentMode={meCoinMode()} />;
+>>>>>>> master
 }

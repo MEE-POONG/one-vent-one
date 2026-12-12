@@ -62,9 +62,14 @@ const statuses: Record<string, string> = {
 };
 export const statusText = (status: string) => statuses[status] || status;
 export const modeText = (mode: string) =>
+<<<<<<< HEAD
   ({ TABLE: "โต๊ะ", SEAT: "ที่นั่ง", GENERAL_ADMISSION: "บัตรเข้างาน / โซน" })[
     mode
   ] || mode;
+=======
+  ({ TABLE: "โต๊ะ", SEAT: "ที่นั่ง", GENERAL_ADMISSION: "บัตรเข้าชม" })[mode] ||
+  mode;
+>>>>>>> master
 export function Status({ value }: { value: string }) {
   return (
     <span className={`status status-${value.toLowerCase()}`}>
@@ -212,8 +217,12 @@ export function EventCard({ event }: { event: EventData }) {
   }).format(startsAt);
   const modes = [...new Set(event.zones?.map((zone) => zone.sellingMode))];
   const detailsHref = event.slug ? `/events/${event.slug}` : "/events";
+<<<<<<< HEAD
   const isEnded = event.status === "COMPLETED";
   const canBook = event.status === "PUBLISHED";
+=======
+  const isPublished = event.status === "PUBLISHED";
+>>>>>>> master
   const artistSrc = event.artistImageUrl || "";
 
   // Write pointer CSS variables immediately so even a quick pass tilts smoothly.
@@ -312,10 +321,14 @@ export function EventCard({ event }: { event: EventData }) {
             />
           </span>
         ) : null}
+<<<<<<< HEAD
         <span
           className="event-card-layer event-card-glare"
           aria-hidden="true"
         />
+=======
+        <span className="event-card-layer event-card-glare" aria-hidden="true" />
+>>>>>>> master
         <time
           className="event-card-date"
           dateTime={event.startsAt}
@@ -326,6 +339,7 @@ export function EventCard({ event }: { event: EventData }) {
             {month} {year}
           </span>
         </time>
+<<<<<<< HEAD
         <span className={`event-card-badge ${canBook ? "is-live" : ""}`}>
           <span className="event-card-badge-dot" aria-hidden="true" />
           {isEnded
@@ -333,6 +347,11 @@ export function EventCard({ event }: { event: EventData }) {
             : canBook
               ? "เปิดขายบัตร"
               : statusText(event.status)}
+=======
+        <span className={`event-card-badge ${isPublished ? "is-live" : ""}`}>
+          <span className="event-card-badge-dot" aria-hidden="true" />
+          {isPublished ? "เปิดขายบัตร" : statusText(event.status)}
+>>>>>>> master
         </span>
       </Link>
       <span
@@ -370,12 +389,23 @@ export function EventCard({ event }: { event: EventData }) {
           </div>
           <Link
             href={
+<<<<<<< HEAD
               canBook && event.slug ? `${detailsHref}/booking` : detailsHref
             }
             className="event-card-cta"
             aria-label={`${canBook ? "จองบัตร" : "ดูรายละเอียด"} ${event.title}`}
           >
             {canBook ? "จองบัตร" : "ดูรายละเอียด"}
+=======
+              isPublished && event.slug
+                ? `${detailsHref}/booking`
+                : detailsHref
+            }
+            className="event-card-cta"
+            aria-label={`${isPublished ? "จองบัตร" : "ดูรายละเอียด"} ${event.title}`}
+          >
+            {isPublished ? "จองบัตร" : "รายละเอียด"}
+>>>>>>> master
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>

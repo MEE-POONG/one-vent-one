@@ -12,3 +12,7 @@ export default async function TicketVerifyPage({
   const { token } = await params;
   return <TicketVerificationView token={decodeURIComponent(token)} />;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> master

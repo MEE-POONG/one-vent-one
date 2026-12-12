@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+<<<<<<< HEAD
 import { Suspense } from "react";
+=======
+>>>>>>> master
 import Link from "next/link";
 import Image from "next/image";
 import { SiteHeader } from "@/components/site-header";
@@ -16,7 +19,11 @@ export const metadata: Metadata = {
   description:
     "เลือกอีเวนท์ จองโต๊ะหรือบัตร และจัดการการจองของคุณกับ OneVentOne",
 };
+<<<<<<< HEAD
 async function SiteContent({
+=======
+export default async function RootLayout({
+>>>>>>> master
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const business = await getBusinessProfile().catch(() => null);
@@ -31,6 +38,7 @@ async function SiteContent({
       ? business.logo
       : oneVentOneLogo;
   return (
+<<<<<<< HEAD
     <div
       className="site-content"
       style={primary ? ({ "--accent": primary } as CSSProperties) : undefined}
@@ -121,6 +129,100 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <SiteContent>{children}</SiteContent>
         </Suspense>
+=======
+    <html lang="th" data-scroll-behavior="smooth">
+      <body
+        style={primary ? ({ "--accent": primary } as CSSProperties) : undefined}
+      >
+        <a className="skip-link" href="#main-content">
+          ข้ามไปยังเนื้อหา
+        </a>
+        <SiteHeader businessName={business?.displayName} logo={logo} />
+        <main id="main-content">{children}</main>
+        <footer className="site-footer">
+          <div className="site-footer-inner">
+            <div className="site-footer-grid">
+              <div className="site-footer-brand">
+                <Link
+                  className="footer-logo-link"
+                  href="/"
+                  aria-label={`${business?.displayName || "OneVentOne"} หน้าแรก`}
+                >
+                  {logo ? (
+                    <Image
+                      src={logo}
+                      alt={`โลโก้ ${business?.displayName || "OneVentOne"}`}
+                      width={logo === oneVentOneLogo ? 144 : 48}
+                      height={48}
+                      unoptimized
+                      style={{
+                        objectFit:
+                          logo === oneVentOneLogo ? "cover" : "contain",
+                      }}
+                    />
+                  ) : (
+                    <span className="brand">
+                      OneVent<span>One</span>
+                    </span>
+                  )}
+                </Link>
+                <p className="footer-tagline">Every mood, all in one place</p>
+                {business ? (
+                  <div className="footer-venue-info">
+                    <strong>{business.displayName}</strong>
+                    {typeof contact?.address === "string" && contact.address ? (
+                      <p>{contact.address}</p>
+                    ) : null}
+                    {typeof contact?.phone === "string" && contact.phone ? (
+                      <p>โทร. {contact.phone}</p>
+                    ) : null}
+                    {typeof contact?.line === "string" && contact.line ? (
+                      <p>LINE: {contact.line}</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="footer-venue-info">
+                    หนึ่งอีเวนท์ · ทุกช่วงเวลาของคุณ
+                  </p>
+                )}
+              </div>
+
+              <div className="site-footer-col">
+                <h4 className="footer-title">หน้าหลัก</h4>
+                <div className="footer-links">
+                  <Link href="/">หน้าแรก</Link>
+                  <Link href="/events">อีเวนต์ทั้งหมด</Link>
+                </div>
+              </div>
+
+              <div className="site-footer-col">
+                <h4 className="footer-title">เกี่ยวกับเรา</h4>
+                <div className="footer-links">
+                  <Link href="/how-to-book">วิธีการจอง</Link>
+                  <Link href="/faq">คำถามที่พบบ่อย (FAQ)</Link>
+                </div>
+              </div>
+
+              <div className="site-footer-col">
+                <h4 className="footer-title">บัญชี</h4>
+                <div className="footer-links">
+                  <Link href="/login">เข้าสู่ระบบ</Link>
+                  <Link href="/register">สมัครสมาชิก</Link>
+                  <Link href="/forgot-password">กู้คืนรหัสผ่าน</Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="site-footer-bottom">
+              <p>
+                &copy; {new Date().getFullYear()} OneVentOne. All rights
+                reserved.
+              </p>
+              <p>Every mood, all in one place</p>
+            </div>
+          </div>
+        </footer>
+>>>>>>> master
       </body>
     </html>
   );

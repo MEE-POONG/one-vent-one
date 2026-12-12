@@ -9,12 +9,15 @@ import { prisma } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { trustedOrigins } from "@/server/origins";
 import { hasRole } from "@/server/permissions";
+<<<<<<< HEAD
 import { googleProvider } from "./google";
 import {
   ensureDesignatedSuperAdminRoles,
   isDesignatedSuperAdminEmail,
   SUPER_ADMIN_ROLES,
 } from "./super-admin";
+=======
+>>>>>>> master
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://127.0.0.1:3000";
 const createAdapter = prismaAdapter(prisma, { provider: "mongodb" });
@@ -49,7 +52,10 @@ export const auth = betterAuth({
     };
   },
   trustedOrigins,
+<<<<<<< HEAD
   socialProviders: googleProvider ? { google: googleProvider } : {},
+=======
+>>>>>>> master
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -66,6 +72,7 @@ export const auth = betterAuth({
       },
     },
   },
+<<<<<<< HEAD
   databaseHooks: {
     user: {
       create: {
@@ -84,6 +91,8 @@ export const auth = betterAuth({
       },
     },
   },
+=======
+>>>>>>> master
   advanced: {
     database: { generateId: false },
     ipAddress: {
@@ -184,11 +193,18 @@ export async function requireActor(request?: Request): Promise<Actor> {
   // Always load current permissions. A role removed by an administrator takes effect immediately.
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
+<<<<<<< HEAD
     select: { id: true, email: true, roles: true },
   });
   if (!user) throw new DomainError("UNAUTHENTICATED", "ไม่พบบัญชีผู้ใช้", 401);
   const roles = await ensureDesignatedSuperAdminRoles(user);
   return { id: user.id, roles };
+=======
+    select: { id: true, roles: true },
+  });
+  if (!user) throw new DomainError("UNAUTHENTICATED", "ไม่พบบัญชีผู้ใช้", 401);
+  return { id: user.id, roles: user.roles };
+>>>>>>> master
 }
 
 /**
@@ -223,6 +239,7 @@ export async function requireCustomerOrGuestActor(
   if (session) {
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
+<<<<<<< HEAD
       select: { id: true, email: true, roles: true },
     });
     if (user) {
@@ -230,6 +247,14 @@ export async function requireCustomerOrGuestActor(
       return {
         id: user.id,
         roles,
+=======
+      select: { id: true, roles: true },
+    });
+    if (user) {
+      return {
+        id: user.id,
+        roles: user.roles,
+>>>>>>> master
         isGuest: false,
         guestActorId: verifiedGuestId ?? undefined,
       };

@@ -94,6 +94,7 @@ export function extractUnitCodeFromSnapshot(snapshot: unknown): string {
   );
 }
 
+<<<<<<< HEAD
 export function ticketCodeFor(ticket: {
   tokenHash: string;
   admissionSequence: number;
@@ -111,6 +112,12 @@ export function ticketCodeFor(ticket: {
  * - For TABLE items: issues 1 shared table pass per table (valid for `item.admissionCount` check-ins).
  * - For non-TABLE items (e.g. GENERAL_ADMISSION zone tickets): issues separate individual tickets
  *   (`1..item.admissionCount`, up to 20 tickets), each valid for 1 check-in.
+=======
+/**
+ * Issues exactly ONE ticket per booked table (BookingItem), regardless of how many seats
+ * (`admissionCount`) are in the table. All guests sharing the table use this single pass
+ * up to `item.admissionCount` check-ins.
+>>>>>>> master
  */
 export async function issueTickets(tx: Tx, bookingId: string) {
   const booking = await tx.booking.findUniqueOrThrow({
@@ -124,6 +131,7 @@ export async function issueTickets(tx: Tx, bookingId: string) {
   );
   const tickets = [];
   for (const item of booking.items) {
+<<<<<<< HEAD
     const ticketCount =
       item.sellingMode === "TABLE" ? 1 : Math.max(1, item.admissionCount);
     for (let sequence = 1; sequence <= ticketCount; sequence++) {
@@ -141,6 +149,22 @@ export async function issueTickets(tx: Tx, bookingId: string) {
         ),
       });
     }
+=======
+    const sequence = 1;
+    const token = randomBytes(32).toString("base64url");
+    tickets.push({
+      bookingId,
+      bookingItemId: item.id,
+      eventId: booking.eventId,
+      ownerId: booking.userId,
+      admissionSequence: sequence,
+      tokenHash: hashTicketToken(token),
+      encryptedToken: protectToken(
+        token,
+        `${bookingId}:${item.id}:${sequence}`,
+      ),
+    });
+>>>>>>> master
   }
   await tx.ticket.createMany({ data: tickets });
 }
@@ -161,6 +185,7 @@ export async function getTickets(actor: Actor, bookingId: string) {
     orderBy: [{ bookingItemId: "asc" }, { admissionSequence: "asc" }],
   });
 
+<<<<<<< HEAD
   // Deduplicate by bookingItemId only for TABLE mode (1 table = 1 pass);
   // Zone / non-table tickets stay separate (e.g. buying 20 zone tickets yields 20 separate passes).
   const seenTableItemIds = new Set<string>();
@@ -168,20 +193,37 @@ export async function getTickets(actor: Actor, bookingId: string) {
     if (t.bookingItem.sellingMode !== "TABLE") return true;
     if (seenTableItemIds.has(t.bookingItemId)) return false;
     seenTableItemIds.add(t.bookingItemId);
+=======
+  // Deduplicate by bookingItemId so each booked table always shows 1 single pass
+  const seenItemIds = new Set<string>();
+  const primaryTickets = allTickets.filter((t) => {
+    if (seenItemIds.has(t.bookingItemId)) return false;
+    seenItemIds.add(t.bookingItemId);
+>>>>>>> master
     return true;
   });
 
   return {
+<<<<<<< HEAD
     tickets: visibleTickets.map((ticket) => {
+=======
+    tickets: primaryTickets.map((ticket) => {
+>>>>>>> master
       const snap = (ticket.bookingItem.snapshot ?? {}) as Record<
         string,
         unknown
       >;
+<<<<<<< HEAD
       const isTable = ticket.bookingItem.sellingMode === "TABLE";
       const ticketCode = ticketCodeFor(ticket);
       const totalAdmissions = isTable
         ? Math.max(1, ticket.bookingItem.admissionCount)
         : 1;
+=======
+      const unitCode = extractUnitCodeFromSnapshot(snap);
+      const ticketCode = buildTicketCode(unitCode, ticket.tokenHash);
+      const totalAdmissions = Math.max(1, ticket.bookingItem.admissionCount);
+>>>>>>> master
       const checkedInCount = ticket.checkIns.length;
       const remainingAdmissions = Math.max(0, totalAdmissions - checkedInCount);
       const effectiveStatus =
@@ -190,6 +232,7 @@ export async function getTickets(actor: Actor, bookingId: string) {
           : ticket.status === "USED" || checkedInCount >= totalAdmissions
             ? "USED"
             : "ACTIVE";
+<<<<<<< HEAD
       const baseLabel = String(
         snap.unitName ||
           snap.ticketTypeName ||
@@ -201,18 +244,28 @@ export async function getTickets(actor: Actor, bookingId: string) {
         !isTable && ticket.bookingItem.admissionCount > 1
           ? `${baseLabel} (ใบที่ ${ticket.admissionSequence}/${ticket.bookingItem.admissionCount})`
           : baseLabel;
+=======
+>>>>>>> master
 
       return {
         id: ticket.id,
         status: effectiveStatus,
+<<<<<<< HEAD
         admissionSequence: ticket.admissionSequence,
+=======
+        admissionSequence: 1,
+>>>>>>> master
         totalAdmissions,
         checkedInCount,
         remainingAdmissions,
         ticketCode,
         unitCode: snap.unitCode ? String(snap.unitCode) : null,
         usedAt: ticket.usedAt,
+<<<<<<< HEAD
         itemLabel,
+=======
+        itemLabel: String(snap.unitName || snap.unitCode || "บัตรเข้างาน"),
+>>>>>>> master
         token:
           ticket.status === "REVOKED"
             ? undefined
@@ -287,12 +340,23 @@ export async function inspectTicketByToken(rawInput: string) {
     });
   } else {
     const candidates = await prisma.ticket.findMany({
+<<<<<<< HEAD
+=======
+      where: { admissionSequence: 1 },
+>>>>>>> master
       include: includeSpec,
       orderBy: { createdAt: "desc" },
       take: 2500,
     });
     ticket =
+<<<<<<< HEAD
       candidates.find((t) => ticketCodeFor(t) === parsed.value) ?? null;
+=======
+      candidates.find((t) => {
+        const uCode = extractUnitCodeFromSnapshot(t.bookingItem.snapshot);
+        return buildTicketCode(uCode, t.tokenHash) === parsed.value;
+      }) ?? null;
+>>>>>>> master
   }
 
   if (!ticket) {
@@ -311,15 +375,24 @@ export async function inspectTicketByToken(rawInput: string) {
     string,
     unknown
   >;
+<<<<<<< HEAD
   const isTable = ticket.bookingItem.sellingMode === "TABLE";
   const ticketCode = ticketCodeFor(ticket);
+=======
+  const unitCodeStr = extractUnitCodeFromSnapshot(itemSnap);
+  const ticketCode = buildTicketCode(unitCodeStr, ticket.tokenHash);
+>>>>>>> master
 
   const acceptedCheckIns = ticket.checkIns.filter(
     (c) => c.result === "ACCEPTED",
   );
+<<<<<<< HEAD
   const totalItemAdmissions = isTable
     ? Math.max(1, ticket.bookingItem.admissionCount)
     : 1;
+=======
+  const totalItemAdmissions = Math.max(1, ticket.bookingItem.admissionCount);
+>>>>>>> master
   const checkedInCount = acceptedCheckIns.length;
   const remainingAdmissions = Math.max(0, totalItemAdmissions - checkedInCount);
 
@@ -349,6 +422,7 @@ export async function inspectTicketByToken(rawInput: string) {
     }
   }
 
+<<<<<<< HEAD
   const baseLabel = String(
     itemSnap.unitName ||
       itemSnap.ticketTypeName ||
@@ -369,16 +443,33 @@ export async function inspectTicketByToken(rawInput: string) {
       ticket.event.saleStartsAt <= new Date() &&
       ticket.event.saleEndsAt > new Date() &&
       ticket.event.endsAt > new Date(),
+=======
+  return {
+    valid: isGenuineActive,
+>>>>>>> master
     ticketId: ticket.id,
     token: revealedToken,
     ticketCode,
     status: effectiveStatus,
+<<<<<<< HEAD
     admissionSequence: ticket.admissionSequence,
+=======
+    admissionSequence: 1,
+>>>>>>> master
     totalItemAdmissions,
     checkedInCount,
     remainingAdmissions,
     sellingMode: ticket.bookingItem.sellingMode,
+<<<<<<< HEAD
     itemLabel,
+=======
+    itemLabel: String(
+      itemSnap.unitName ||
+        itemSnap.ticketTypeName ||
+        itemSnap.unitCode ||
+        "บัตรเข้างาน",
+    ),
+>>>>>>> master
     unitCode: itemSnap.unitCode ? String(itemSnap.unitCode) : null,
     zoneName: String(itemSnap.zoneName || "โต๊ะภายในงาน"),
     holderName: ticket.owner.name,
@@ -394,7 +485,15 @@ export async function inspectTicketByToken(rawInput: string) {
       paymentMethod:
         bookingSnap.paymentMode === "DEMO_QR"
           ? "QR Code อัตโนมัติ (Instant QR)"
+<<<<<<< HEAD
           : "ชำระเงินผ่านระบบแล้ว",
+=======
+          : bookingSnap.paymentMode === "ME_COIN"
+            ? bookingSnap.meCoinSandbox
+              ? "Me-Coin Sandbox (ทดสอบ)"
+              : "Me-Coin"
+            : "ชำระเงินผ่านระบบแล้ว",
+>>>>>>> master
     },
     event: {
       id: ticket.event.id,
