@@ -19,10 +19,7 @@ export const GET = api(async (request) => {
     pageSize,
     (query.get("q") || "").slice(0, 160),
     status,
-<<<<<<< HEAD
     query.get("checkIn") === "true",
-=======
->>>>>>> master
   );
 });
 export const POST = api(async (request) =>

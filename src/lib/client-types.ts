@@ -50,17 +50,11 @@ export interface Zone {
   name: string;
   color: string;
   sellingMode: string;
-<<<<<<< HEAD
   capacity?: number;
   units?: Unit[];
   ticketTypes?: TicketType[];
   pool?: Pool | null;
   pools?: Pool[];
-=======
-  units?: Unit[];
-  ticketTypes?: TicketType[];
-  pool?: Pool | null;
->>>>>>> master
 }
 export interface LayoutObject {
   id: string;
@@ -127,17 +121,11 @@ export interface EventData {
 export interface Availability {
   eventId: string;
   serverNow: string;
-<<<<<<< HEAD
-  units: Unit[];
-  pools: Pool[];
-  ticketTypes: TicketType[];
-  zones?: Zone[];
-=======
   eventStatus: string;
   units: Unit[];
   pools: Pool[];
   ticketTypes: TicketType[];
->>>>>>> master
+  zones?: Zone[];
   layout: VenueLayout | null;
 }
 export interface BookingItem {
@@ -153,12 +141,8 @@ export interface BookingItem {
 }
 export interface Payment {
   id: string;
-<<<<<<< HEAD
-  assetId: string;
-=======
   assetId?: string | null;
   providerReference?: string | null;
->>>>>>> master
   declaredAmountSatang: number;
   transferTime: string;
   status: string;
@@ -189,15 +173,10 @@ export interface Booking {
   event: EventData;
   serverNow: string;
   createdAt?: string;
-<<<<<<< HEAD
-  snapshot?: {
-    paymentMode?: "DEMO_QR";
-=======
   meCoinCheckout?: { expiresAt: string; closedAt?: string | null } | null;
   snapshot?: {
     paymentMode?: "DEMO_QR" | "ME_COIN";
     meCoinSandbox?: boolean;
->>>>>>> master
     paymentInstructions?: Record<string, unknown>;
     policy?: Record<string, unknown>;
     businessName?: string;
@@ -223,10 +202,7 @@ export interface Ticket {
 }
 export interface VerifiedTicketInspection {
   valid: boolean;
-<<<<<<< HEAD
   canCheckIn?: boolean;
-=======
->>>>>>> master
   ticketId: string;
   token: string;
   ticketCode: string;

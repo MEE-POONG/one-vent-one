@@ -110,7 +110,6 @@ export async function setEventShowInSlider(
 }
 
 export async function adminEvent(id: string) {
-<<<<<<< HEAD
   await prisma.event.updateMany({
     where: {
       id,
@@ -123,12 +122,6 @@ export async function adminEvent(id: string) {
     where: { id },
     include: {
       zones: { include: { pools: true, ticketTypes: true } },
-=======
-  const rawEvent = await prisma.event.findUnique({
-    where: { id },
-    include: {
-      zones: { include: { pools: true } },
->>>>>>> master
       units: { include: { inventory: true } },
       ticketTypes: true,
       pools: true,
@@ -191,7 +184,6 @@ export async function listAdminEvents(
   pageSize: number,
   q = "",
   status?: EventStatus,
-<<<<<<< HEAD
   checkInOnly = false,
 ) {
   const now = new Date();
@@ -213,12 +205,6 @@ export async function listAdminEvents(
           endsAt: { gt: now },
         }
       : {}),
-=======
-) {
-  const where: Prisma.EventWhereInput = {
-    ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
-    ...(status ? { status } : {}),
->>>>>>> master
   };
   const [rawItems, total] = await Promise.all([
     prisma.event.findMany({
@@ -471,7 +457,6 @@ export async function createZone(
     key,
     input,
     async (tx) => {
-<<<<<<< HEAD
       const event = await tx.event.findUnique({ where: { id: eventId } });
       invariant(
         event && ["DRAFT", "PUBLISHED", "CLOSED"].includes(event.status),
@@ -495,12 +480,6 @@ export async function createZone(
       const { priceSatang, ...zoneFields } = input;
       const zone = await tx.zone.create({
         data: { ...zoneFields, eventId, capacity: input.capacity ?? 0 },
-=======
-      await configurable(tx, eventId);
-      await assertCodeFree(tx, "zone", eventId, input.code);
-      const zone = await tx.zone.create({
-        data: { ...input, eventId, capacity: input.capacity ?? 0 },
->>>>>>> master
       });
       if (input.sellingMode === "GENERAL_ADMISSION") {
         invariant(
@@ -509,11 +488,7 @@ export async function createZone(
           "กรุณากำหนดความจุโซน",
           422,
         );
-<<<<<<< HEAD
         const pool = await tx.capacityPool.create({
-=======
-        await tx.capacityPool.create({
->>>>>>> master
           data: {
             eventId,
             zoneId: zone.id,
@@ -522,7 +497,6 @@ export async function createZone(
             available: input.capacity,
           },
         });
-<<<<<<< HEAD
         if (priceSatang !== undefined) {
           await assertCodeFree(tx, "ticketType", eventId, input.code);
           await tx.ticketType.create({
@@ -538,17 +512,11 @@ export async function createZone(
             },
           });
         }
-=======
->>>>>>> master
       }
       await audit(tx, actor.id, "ZONE_CREATE", "Zone", zone.id);
       return tx.zone.findUniqueOrThrow({
         where: { id: zone.id },
-<<<<<<< HEAD
         include: { pools: true, ticketTypes: true },
-=======
-        include: { pools: true },
->>>>>>> master
       });
     },
   );
@@ -599,15 +567,11 @@ export async function createUnit(
       await assertCodeFree(tx, "unit", eventId, input.code);
       const zone = input.zoneId
         ? await tx.zone.findFirst({
-<<<<<<< HEAD
             where: {
               id: input.zoneId,
               eventId,
               sellingMode: input.sellingMode,
             },
-=======
-            where: { id: input.zoneId, eventId, sellingMode: input.sellingMode },
->>>>>>> master
           })
         : await ensureDefaultZone(tx, actor.id, eventId, input.sellingMode);
       invariant(zone, "VALIDATION_ERROR", "ประเภทหน่วยขายไม่ตรงกับโซน", 422);
@@ -847,11 +811,7 @@ export async function createTicketType(
       invariant(
         pool?.zone.sellingMode === "GENERAL_ADMISSION",
         "VALIDATION_ERROR",
-<<<<<<< HEAD
         "ต้องเลือกโควตาของโซนบัตรเข้างานเดียวกัน",
-=======
-        "ต้องเลือกโควตาของโซนบัตรยืนเดียวกัน",
->>>>>>> master
         422,
       );
       const type = await tx.ticketType.create({

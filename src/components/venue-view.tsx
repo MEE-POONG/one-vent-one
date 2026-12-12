@@ -7,11 +7,7 @@ import {
   type CSSProperties,
 } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
-<<<<<<< HEAD
 import type { Pool, TicketType, Unit, VenueLayout, Zone } from "@/lib/client-types";
-=======
-import type { Unit, VenueLayout } from "@/lib/client-types";
->>>>>>> master
 
 function TableSeatIcon({ compact = false }: { compact?: boolean }) {
   return (
@@ -33,18 +29,7 @@ function TableSeatIcon({ compact = false }: { compact?: boolean }) {
         strokeWidth="1.7"
         strokeLinecap="round"
       />
-<<<<<<< HEAD
       <rect x="5" y="11" width="14" height="3.5" rx="1.5" fill="currentColor" />
-=======
-      <rect
-        x="5"
-        y="11"
-        width="14"
-        height="3.5"
-        rx="1.5"
-        fill="currentColor"
-      />
->>>>>>> master
       <path
         d="M7.5 14.5V20M16.5 14.5V20M7.5 17.5h9"
         stroke="currentColor"
@@ -67,28 +52,22 @@ export function VenueView({
   units = [],
   selected = [],
   onSelect,
-<<<<<<< HEAD
   zones = [],
   ticketTypes = [],
   pools = [],
   selectedQuantities = {},
   onChangeZoneQuantity,
-=======
->>>>>>> master
   tablesOnly = false,
 }: {
   layout: VenueLayout;
   units?: Unit[];
   selected?: string[];
   onSelect?: (id: string) => void;
-<<<<<<< HEAD
   zones?: Zone[];
   ticketTypes?: TicketType[];
   pools?: Pool[];
   selectedQuantities?: Record<string, number>;
   onChangeZoneQuantity?: (ticketTypeId: string, nextQuantity: number) => void;
-=======
->>>>>>> master
   tablesOnly?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -117,7 +96,6 @@ export function VenueView({
     return () => observer.disconnect();
   }, [recomputeFit]);
 
-<<<<<<< HEAD
   const zoom = Math.min(
     1.8,
     Math.max(0.25, Number((fitScale + zoomOffset).toFixed(3))),
@@ -125,10 +103,6 @@ export function VenueView({
   const inventory = new Map(units.map((unit) => [unit.id, unit]));
   const zoneMap = new Map(zones.map((zone) => [zone.id, zone]));
   const poolMap = new Map(pools.map((pool) => [pool.id, pool]));
-=======
-  const zoom = Math.min(1.8, Math.max(0.25, Number((fitScale + zoomOffset).toFixed(3))));
-  const inventory = new Map(units.map((unit) => [unit.id, unit]));
->>>>>>> master
 
   return (
     <div className="venue-view">
@@ -151,7 +125,6 @@ export function VenueView({
           type="button"
           className="icon-button"
           aria-label="ย่อผัง"
-<<<<<<< HEAD
           onClick={() =>
             setZoomOffset((z) => Math.max(-0.45, Number((z - 0.1).toFixed(2))))
           }
@@ -159,26 +132,13 @@ export function VenueView({
           <Minus size={16} />
         </button>
         <span className="venue-zoom-readout">{Math.round(zoom * 100)}%</span>
-=======
-          onClick={() => setZoomOffset((z) => Math.max(-0.45, Number((z - 0.1).toFixed(2))))}
-        >
-          <Minus size={16} />
-        </button>
-        <span className="venue-zoom-readout">
-          {Math.round(zoom * 100)}%
-        </span>
->>>>>>> master
         <button
           type="button"
           className="icon-button"
           aria-label="ขยายผัง"
-<<<<<<< HEAD
           onClick={() =>
             setZoomOffset((z) => Math.min(0.85, Number((z + 0.1).toFixed(2))))
           }
-=======
-          onClick={() => setZoomOffset((z) => Math.min(0.85, Number((z + 0.1).toFixed(2))))}
->>>>>>> master
         >
           <Plus size={16} />
         </button>
@@ -219,7 +179,6 @@ export function VenueView({
                   ? inventory.get(object.unitId)
                   : undefined;
                 const objectType = object.type.toUpperCase();
-<<<<<<< HEAD
                 const isUnitType =
                   objectType === "TABLE" || objectType === "SEAT";
                 const isZoneType = objectType === "ZONE";
@@ -271,31 +230,17 @@ export function VenueView({
                   : unit?.status ||
                     unit?.inventory?.status ||
                     (isUnitType && units.length === 0 ? "AVAILABLE" : undefined);
-=======
-                const isUnitType = objectType === "TABLE" || objectType === "SEAT";
-                const isCompactUnit = object.width < 52 || object.height < 52;
-                const rawStatus =
-                  unit?.status ||
-                  unit?.inventory?.status ||
-                  (isUnitType && units.length === 0 ? "AVAILABLE" : undefined);
->>>>>>> master
                 const status =
                   rawStatus === "AVAILABLE"
                     ? "AVAILABLE"
                     : rawStatus
                       ? "SOLD"
                       : undefined;
-<<<<<<< HEAD
                 const selectedUnit = isBookableZone
                   ? zoneQty > 0
                   : object.unitId
                     ? selected.includes(object.unitId)
                     : false;
-=======
-                const selectedUnit = object.unitId
-                  ? selected.includes(object.unitId)
-                  : false;
->>>>>>> master
                 const style: CSSProperties & { "--obj-rot"?: string } = {
                   left: object.x,
                   top: object.y,
@@ -308,11 +253,7 @@ export function VenueView({
                       : 13
                     : object.shape === "circle"
                       ? "50%"
-<<<<<<< HEAD
                       : 13,
-=======
-                      : 8,
->>>>>>> master
                 };
 
                 const unitContent = isUnitType ? (
@@ -338,7 +279,6 @@ export function VenueView({
                       </span>
                     ) : null}
                   </span>
-<<<<<<< HEAD
                 ) : isZoneType ? (
                   <span className="venue-zone-inner">
                     <strong className="venue-zone-name">
@@ -440,13 +380,10 @@ export function VenueView({
                       <span className="venue-zone-cta">คลิกเพื่อเลือกโซนนี้</span>
                     ) : null}
                   </span>
-=======
->>>>>>> master
                 ) : (
                   object.name || object.label || object.code
                 );
 
-<<<<<<< HEAD
                 if (isBookableZone && zoneTicket && onChangeZoneQuantity) {
                   return (
                     <button
@@ -472,8 +409,6 @@ export function VenueView({
                   );
                 }
 
-=======
->>>>>>> master
                 return unit && onSelect ? (
                   <button
                     key={object.id}
@@ -493,11 +428,7 @@ export function VenueView({
                 ) : (
                   <div
                     key={object.id}
-<<<<<<< HEAD
                     className={`venue-object ${isUnitType ? "is-unit-tile" : ""} ${isZoneType ? "is-zone-tile" : ""} ${isCompactUnit ? "is-compact-tile" : ""}`}
-=======
-                    className={`venue-object ${isUnitType ? "is-unit-tile" : ""} ${isCompactUnit ? "is-compact-tile" : ""}`}
->>>>>>> master
                     style={style}
                     data-type={objectType}
                     data-status={status}

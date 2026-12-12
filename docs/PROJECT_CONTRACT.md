@@ -88,13 +88,8 @@ PENDING_REVIEW/ACTION_REQUIRED ไม่หมดอายุด้วย hold t
 - LayoutTemplate เป็น draft แก้ด้วย revision check; LayoutVersion เป็น published immutable snapshot geometry มี stable IDs และตำแหน่ง ไม่ใช่แหล่งราคาหรือ availability
 - สลิปเก็บ private ใน storage adapter นอก public root; ตรวจ content/MIME/size และเจ้าของก่อน finalize; PaymentAttempt ใหม่ทุกครั้ง ไม่เขียนทับหลักฐานเก่า
 - ยอดรับจริงใช้ PaymentAttempt ที่ VERIFIED/Booking.verifiedPaymentId และ verifiedAmountSatang ไม่บวกรวมสลิปที่ส่งซ้ำ ไม่ยืนยันเงินเข้าด้วยการ upload
-<<<<<<< HEAD
 - Ticket หนึ่งใบต่อ BookingItem (admissionSequence=1) ใช้ร่วมกันได้ตาม admissionCount ของรายการ และ unique(bookingItemId,admissionSequence) ใช้ random opaque 32-byte credential ไม่มี PII เก็บ SHA-256 สำหรับ lookup และ AES-256-GCM encrypted credential เพื่อเปิดหน้าบัตรซ้ำให้เจ้าของผ่านปุ่ม “ดูบัตรเข้างาน” ด้านหน้าแสดงข้อมูลทั่วไป ส่วน QR Code และรหัสบัตรแสดงเฉพาะด้านหลัง `TICKET_ENCRYPTION_KEY` แยกจาก auth secret ไม่ log credential
 - Check-in ตรวจสิทธิ์ ADMIN/Event PUBLISHED ที่อยู่ในช่วงเปิดขายและยังไม่จบ/Booking CONFIRMED/Ticket ACTIVE แล้วนับหนึ่งสิทธิ์ต่อครั้งแบบ atomic จนครบ admissionCount มี CheckInLog; บัตรเก่าที่ REVOKED ใช้ไม่ได้
-=======
-- Ticket หนึ่งใบต่อ admission unique(bookingItemId,admissionSequence) ใช้ random opaque 32-byte credential ไม่มี PII เก็บ SHA-256 สำหรับ lookup และ AES-256-GCM encrypted credential เพื่อเปิดหน้าบัตรซ้ำให้เจ้าของผ่านปุ่ม “ดูบัตรเข้างาน” โดยไม่แสดง QR Code `TICKET_ENCRYPTION_KEY` แยกจาก auth secret ไม่ log credential
-- Check-in ตรวจสิทธิ์ ADMIN/Event/Booking CONFIRMED/Ticket ACTIVE แล้ว atomic first-use มี CheckInLog; บัตรเก่าที่ REVOKED ใช้ไม่ได้
->>>>>>> master
 - ยกเลิกไม่เท่ากับคืนเงิน RefundRecord unique(bookingId) ติดตามคืนเต็มจำนวนหนึ่งครั้งตามเงินจริงที่ตรวจแล้ว REFUNDED ต้องมีหลักฐานการคืนเงินภายนอก เว็บไม่โอนเงินเอง
 - ไม่มี TTL บน booking/payment/refund/audit; cleanup ข้อมูลชั่วคราวต้องไม่เป็นกลไกปล่อย stock
 

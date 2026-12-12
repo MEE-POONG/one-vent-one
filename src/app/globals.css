@@ -2,14 +2,10 @@
 @import "@fontsource-variable/noto-sans-thai";
 
 :root {
-<<<<<<< HEAD
   --site-header-height: 78px;
   --bg: #1b151b;
   --page-material: radial-gradient(ellipse at 12% 0%, #2b1821, transparent 55%), radial-gradient(ellipse at 90% 55%, #251923, transparent 60%), linear-gradient(145deg, #1c151b, #17151b);
   --card-surface: #27272a;
-=======
-  --bg: #0b0b0f;
->>>>>>> master
   --surface: #18181b;
   --raised: #27272a;
   --border: #36363e;
@@ -42,12 +38,8 @@ html {
 }
 body {
   margin: 0;
-<<<<<<< HEAD
   background: var(--page-material);
   background-attachment: fixed;
-=======
-  background: var(--bg);
->>>>>>> master
   color: var(--text);
   font-size: 15px;
   line-height: 1.65;
@@ -437,11 +429,7 @@ small {
   overflow: hidden;
   border: 1px solid #27272e;
   border-radius: 20px;
-<<<<<<< HEAD
   background: var(--card-surface);
-=======
-  background: #121216;
->>>>>>> master
   box-shadow: 0 18px 42px transparent, 0 12px 32px transparent,
     0 0 0 1px transparent, inset 0 1px 0 transparent;
   /* 3D tilt: instant settle while moving over the card, gentle return on leave. */
@@ -494,11 +482,7 @@ small {
   display: block;
   position: relative;
   z-index: 1;
-<<<<<<< HEAD
   aspect-ratio: 5 / 6;
-=======
-  aspect-ratio: 2 / 3;
->>>>>>> master
   overflow: hidden;
   background: #18181d;
 }
@@ -516,13 +500,8 @@ small {
   inset: -6px;
   z-index: 0;
   transform: translate3d(
-<<<<<<< HEAD
     calc(var(--card-dx, 0) * -3px),
     calc(var(--card-dy, 0) * -2px),
-=======
-    calc(var(--card-dx, 0) * -8px),
-    calc(var(--card-dy, 0) * -6px),
->>>>>>> master
     0
   );
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -531,10 +510,7 @@ small {
   transition: transform 0.06s linear;
 }
 .event-card-bg img {
-<<<<<<< HEAD
   object-fit: cover;
-=======
->>>>>>> master
   filter: brightness(0.96) contrast(1.05) saturate(1.08);
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -542,11 +518,7 @@ small {
   filter: brightness(0.84) contrast(1.08) saturate(1.12);
 }
 .event-card:hover .event-card-bg img {
-<<<<<<< HEAD
   transform: scale(1.02);
-=======
-  transform: scale(1.05);
->>>>>>> master
 }
 .event-card-aura {
   z-index: 1;
@@ -605,14 +577,7 @@ small {
    moving only horizontally keeps it flush with the bottom while hovering. */
 .event-card-artist {
   position: absolute;
-<<<<<<< HEAD
   inset: 0;
-=======
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 100%;
->>>>>>> master
   z-index: 3;
   pointer-events: none;
   transform-origin: center bottom;
@@ -631,11 +596,7 @@ small {
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .event-card:hover .event-card-poster .event-card-artist img {
-<<<<<<< HEAD
   transform: scale(1.02);
-=======
-  transform: scale(1.055);
->>>>>>> master
 }
 .event-card-glare {
   z-index: 4;
@@ -656,11 +617,7 @@ small {
   position: absolute;
   inset: 55% 0 0;
   z-index: 4;
-<<<<<<< HEAD
   background: linear-gradient(transparent, var(--card-surface));
-=======
-  background: linear-gradient(transparent, #121216);
->>>>>>> master
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1151,7 +1108,6 @@ small {
   flex-direction: column;
   gap: 20px;
 }
-<<<<<<< HEAD
 .auth-card > .notice {
   margin-bottom: 20px;
 }
@@ -1194,8 +1150,6 @@ small {
   height: 1px;
   background: #34343c;
 }
-=======
->>>>>>> master
 .auth-switch {
   text-align: center;
   font-size: 13px;
@@ -1376,7 +1330,6 @@ small {
   color: #fafafa;
 }
 .venue-object[data-type="ZONE"] {
-<<<<<<< HEAD
   background: linear-gradient(180deg, #163f2e 0%, #102e22 100%);
   border: 2px solid #22c55e;
   color: #ffffff;
@@ -1384,14 +1337,6 @@ small {
   justify-content: center;
   padding: 8px;
   pointer-events: auto;
-=======
-  background: #e11d480a;
-  border-style: dashed;
-  color: #fda4af;
-  align-items: flex-start;
-  padding: 8px;
-  pointer-events: none;
->>>>>>> master
 }
 .venue-object[data-type="WALKWAY"] {
   background: #1b1b20;
@@ -2123,7 +2068,6 @@ td small {
 /* Mongkol Bar home experience */
 .mongkol-page { --mongkol-red: #d51d24; --mongkol-gold: #d7a456; background: #070606; color: #f8f1e6; overflow-x: clip; }
 .mongkol-container { width: min(1280px, calc(100% - 64px)); margin: auto; }
-<<<<<<< HEAD
 .mongkol-header {
   --nav-material: var(--nav-progress, 0);
   position: sticky;
@@ -2166,11 +2110,6 @@ td small {
   .mongkol-header::before { background: #101015; }
 }
 @media (max-width: 620px) { :root { --site-header-height: 68px; } }
-=======
-.mongkol-header { position: sticky; top: 0; z-index: 50; height: 78px; background: #0b090ad9; border-bottom: 1px solid #ffffff12; backdrop-filter: blur(14px); transition: background .35s, border-color .35s; }
-.mongkol-header.home-header { position: absolute; width: 100%; background: transparent; border-color: transparent; backdrop-filter: none; }
-.mongkol-header.home-header.is-scrolled { position: fixed; background: #090707e8; border-color: #ffffff14; backdrop-filter: blur(14px); }
->>>>>>> master
 .mongkol-header .header-inner { width: min(1280px, calc(100% - 64px)); gap: 28px; }
 .mongkol-brand { font-family: Georgia, serif; letter-spacing: .04em; font-size: 18px; color: #fff5e4; }
 .mongkol-brand span { color: var(--mongkol-gold); margin-left: 3px; font-size: .75em; letter-spacing: .16em; }
@@ -2180,15 +2119,9 @@ td small {
 .header-search, .header-menu { display: inline-flex; width: 42px; height: 42px; justify-content: center; align-items: center; border: 1px solid #ffffff2b; border-radius: 50%; color: #fff; background: transparent; }
 .header-search { margin-left: auto; }
 .header-menu { flex: 0 0 auto; }
-<<<<<<< HEAD
 .mongkol-header .header-auth { border: 0; background: transparent; border-radius: 999px; min-height: 40px; color: #fff5e4; font-weight: 700; }
 .mongkol-header .header-auth:hover { background: #d7192026; border-color: transparent; color: #ffffff; }
 .mongkol-header .header-user-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; background: transparent; border: 0; color: #ffffff; font-weight: 700; max-width: 220px; }
-=======
-.mongkol-header .header-auth { border-color: var(--mongkol-gold); border-radius: 999px; min-height: 40px; color: #fff5e4; }
-.mongkol-header .header-auth:hover { background: var(--mongkol-red); border-color: var(--mongkol-red); }
-.mongkol-header .header-user-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; background: #ffffff0f; border: 1px solid #d7192080; color: #ffffff; font-weight: 700; max-width: 220px; }
->>>>>>> master
 .mongkol-header .header-user-pill svg { color: #ff4d55; flex-shrink: 0; }
 .mongkol-header .header-user-pill span { display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 800px) {
@@ -2240,7 +2173,6 @@ td small {
 .mongkol-brand { display: flex; align-items: center; width: 150px; height: 50px; overflow: hidden; }
 .mongkol-brand img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .mongkol-brand span, .mongkol-header nav a:hover, .eyebrow, .section-kicker, .all-events, .event-card-price strong, .event-card-venue svg { color: var(--mongkol-red); }
-<<<<<<< HEAD
 .view-all-button { border-color: var(--mongkol-red); }.mongkol-button, .event-card-cta { background: #d71920; box-shadow: 0 12px 30px #d719204d; }.view-all-button:hover, .event-card-cta:hover { background: #a90f16; border-color: #a90f16; }.orb-two { background: #d71920; }.hero-title, .event-finder label { color: #f1f1f1; }.hero-pager button.active, .section-kicker span { background: var(--mongkol-red); }.event-finder { border-color: #d7192045; }.stats-section { border-color: #d7192030; }.stats-grid span { color: #e9e9e9; }.stats-grid small { color: #d71920; }.mongkol-event:hover { border-color: #d7192099; }
 .mongkol-event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }.mongkol-event { background: transparent; border: 0; border-radius: 20px; overflow: visible; }.mongkol-event .event-card { height: 100%; border-color: #ffffff1c; background: var(--card-surface); }.mongkol-event .event-card:hover { border-color: #d719208c; }.mongkol-event .event-card-poster { aspect-ratio: 5 / 6; }.mongkol-event .event-card-date { border-color: #d7192080; }.mongkol-event .event-card-content { padding-bottom: 22px; }.mongkol-event .event-card-cta { background: #d71920; }.mongkol-event .event-card-tags span { color: #f1e8e8; }.event-card h3 a:hover { color: #ec343a; }
 @media (max-width: 1000px) { .mongkol-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -2248,16 +2180,6 @@ td small {
 
 /* Navigation shares the dark, softly tinted material of the public surfaces. */
 .mongkol-header .header-inner { position: relative; z-index: 51; width: 100%; max-width: none; margin: 0; padding: 0 clamp(18px, 3vw, 44px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
-=======
-.mongkol-header .header-auth, .view-all-button { border-color: var(--mongkol-red); }.mongkol-button, .event-card-cta { background: #d71920; box-shadow: 0 12px 30px #d719204d; }.mongkol-header .header-auth:hover, .view-all-button:hover, .event-card-cta:hover { background: #a90f16; border-color: #a90f16; }.orb-two { background: #d71920; }.hero-title, .event-finder label { color: #f1f1f1; }.hero-pager button.active, .section-kicker span { background: var(--mongkol-red); }.event-finder { border-color: #d7192045; }.stats-section { border-color: #d7192030; }.stats-grid span { color: #e9e9e9; }.stats-grid small { color: #d71920; }.mongkol-event:hover { border-color: #d7192099; }
-.mongkol-event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }.mongkol-event { background: transparent; border: 0; border-radius: 20px; overflow: visible; }.mongkol-event .event-card { height: 100%; border-color: #ffffff1c; background: #110d0e; }.mongkol-event .event-card:hover { border-color: #d719208c; }.mongkol-event .event-card-poster { aspect-ratio: 2 / 3; }.mongkol-event .event-card-date { border-color: #d7192080; }.mongkol-event .event-card-content { padding-bottom: 22px; }.mongkol-event .event-card-cta { background: #d71920; }.mongkol-event .event-card-tags span { color: #f1e8e8; }.event-card h3 a:hover { color: #ec343a; }
-@media (max-width: 1000px) { .mongkol-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 620px) { .mongkol-event-grid, .stats-grid { grid-template-columns: 1fr; } .stats-grid > div { border-left: 0; } }
-
-/* Fixed black navigation and a gold-only event-card hover accent. */
-.mongkol-header, .mongkol-header.home-header, .mongkol-header.home-header.is-scrolled { position: sticky; top: 0; width: 100%; background: #000000; border-bottom: 1px solid #ffffff1a; backdrop-filter: none; }
-.mongkol-header .header-inner { width: 100%; max-width: none; margin: 0; padding: 0 clamp(18px, 3vw, 44px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
->>>>>>> master
 .mongkol-header .mongkol-brand { justify-self: start; flex-shrink: 0; margin-right: 0; transition: transform .22s ease, opacity .22s ease; }
 .mongkol-header .mongkol-brand:hover { transform: scale(1.04); }
 .mongkol-header nav { justify-self: center; margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -2283,11 +2205,7 @@ td small {
 .header-search-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .header-search-item { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; border: 1px solid #27272e; background: #121216; transition: border-color .2s, background .2s, transform .2s; }
 .header-search-item:hover { border-color: #d71920; background: #18181d; transform: translateY(-2px); }
-<<<<<<< HEAD
 .header-search-item img { width: 48px; height: 57.6px; object-fit: cover; background: #27272a; border-radius: 8px; flex-shrink: 0; }
-=======
-.header-search-item img { width: 48px; height: 72px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
->>>>>>> master
 .header-search-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .header-search-item-info strong { font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-search-item-info span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #a1a1aa; }
@@ -2298,15 +2216,9 @@ td small {
 @media (max-width: 1000px) { .mongkol-header .header-inner { display: flex; justify-content: space-between; } .mongkol-header nav { display: none; } }
 
 /* Nocturne + Ravevora Red / Black / Gray Theme */
-<<<<<<< HEAD
 .mongkol-page { --mongkol-red: #d71920; --mongkol-gold: #d71920; background: transparent; color: #f4f4f5; }
 .mongkol-hero { background: #1b151b; }
 .mongkol-hero:after { background: linear-gradient(90deg, #1b151bf7 5%, #0e0e12cc 42%, #09090b33 78%), linear-gradient(0deg, #1b151b 2%, transparent 40%); }
-=======
-.mongkol-page { --mongkol-red: #d71920; --mongkol-gold: #d71920; background: #070709; color: #f4f4f5; }
-.mongkol-hero { background: #070709; }
-.mongkol-hero:after { background: linear-gradient(90deg, #070709f7 5%, #0e0e12cc 42%, #09090b33 78%), linear-gradient(0deg, #070709 2%, transparent 40%); }
->>>>>>> master
 .orb-one { background: #d71920; opacity: .34; }
 .orb-two { background: #3f3f46; opacity: .28; }
 .orb-three { background: #991b1b; opacity: .3; }
@@ -2355,15 +2267,9 @@ td small {
   min-height: 3.2em;
 }
 .mongkol-hero {
-<<<<<<< HEAD
   height: clamp(680px, 100svh, 920px);
   min-height: 680px;
   max-height: 920px;
-=======
-  height: clamp(680px, calc(100svh - 78px), 840px);
-  min-height: 680px;
-  max-height: 840px;
->>>>>>> master
   align-items: stretch;
 }
 .mongkol-hero .hero-content {
@@ -2371,7 +2277,6 @@ td small {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-<<<<<<< HEAD
   padding-top: calc(var(--site-header-height) + 40px);
   padding-bottom: 58px;
 }
@@ -2425,37 +2330,6 @@ td small {
   0% { opacity: 0; transform: translateX(-65%); }
   28% { opacity: 1; }
   100% { opacity: 0; transform: translateX(65%); }
-=======
-  padding-top: 40px;
-  padding-bottom: 58px;
-}
-.mongkol-hero > img.hero-slide-poster {
-  z-index: -5;
-  object-fit: cover;
-  object-position: center;
-  opacity: 0;
-  transform: scale(1.07);
-  filter: saturate(0.5) contrast(1.12) brightness(0.45);
-  pointer-events: none;
-  will-change: opacity, transform, filter;
-  transition:
-    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.95s ease;
-}
-.mongkol-hero > img.hero-slide-poster.is-active {
-  opacity: 1;
-  transform: scale(1);
-  filter: saturate(0.68) contrast(1.1) brightness(0.65);
-}
-.mongkol-hero > img.hero-slide-poster.hero-poster-variant-1.is-active {
-  transform: scale(1.04) translateX(-1.5%);
-  filter: saturate(0.6) contrast(1.15) brightness(0.6);
-}
-.mongkol-hero > img.hero-slide-poster.hero-poster-variant-2.is-active {
-  transform: scale(1.03) translateX(1.5%);
-  filter: sepia(0.22) saturate(0.82) contrast(1.12) brightness(0.62);
->>>>>>> master
 }
 @keyframes heroSlideFadeIn {
   from {
@@ -2491,7 +2365,6 @@ td small {
 }
 .mongkol-hero .hero-pager {
   margin-top: 44px;
-<<<<<<< HEAD
   align-items: center;
 }
 .hero-pager .hero-autoplay-toggle {
@@ -2512,8 +2385,6 @@ td small {
   .hero-slide-visual .hero-slide-poster { animation: none; transform: none; }
   .hero-slide-visual { filter: none; }
   .hero-poster-sheen, .hero-pager .hero-autoplay-toggle { display: none; }
-=======
->>>>>>> master
 }
 @media (max-width: 620px) {
   .mongkol-hero {
@@ -2522,11 +2393,7 @@ td small {
     max-height: 660px;
   }
   .mongkol-hero .hero-content {
-<<<<<<< HEAD
     padding-top: calc(var(--site-header-height) + 28px);
-=======
-    padding-top: 28px;
->>>>>>> master
     padding-bottom: 42px;
   }
   .mongkol-hero h1 {
@@ -2574,11 +2441,7 @@ td small {
 .mongkol-section-head p { color: #a1a1aa; }
 .mongkol-event { background: transparent; border: 0; border-radius: 20px; transform: none; transform-style: flat; box-shadow: none; }
 .mongkol-event:hover { border-color: transparent; box-shadow: none; }
-<<<<<<< HEAD
 .mongkol-event .event-card { height: 100%; border: 1px solid #ffffff1a; background: linear-gradient(145deg, #2a282d 0%, #232228 100%); box-shadow: 0 18px 42px #00000080, 0 14px 36px transparent, 0 0 0 1px transparent, inset 0 1px 0 #ffffff17; }
-=======
-.mongkol-event .event-card { height: 100%; border: 1px solid #ffffff1a; background: linear-gradient(145deg, #16161ef2 0%, #0e0e14fa 100%); box-shadow: 0 18px 42px #00000080, 0 14px 36px transparent, 0 0 0 1px transparent, inset 0 1px 0 #ffffff17; }
->>>>>>> master
 .mongkol-event .event-card:hover { border-color: #d71920; box-shadow: 0 20px 48px #d7192059, 0 14px 36px #000b, 0 0 0 1px #d7192066, inset 0 1px 0 #ffffff38; }
 .mongkol-event .event-card-date { border-color: #3f3f48; border-top-color: #d71920; background: #09090be6; }
 .mongkol-event .event-card-price strong { color: #ffffff; }
@@ -2587,11 +2450,7 @@ td small {
 .stats-section { display: none; }
 .events-section, .contact-section { scroll-margin-top: 78px; }
 .mongkol-section-head .view-all-button { flex-shrink: 0; white-space: nowrap; }
-<<<<<<< HEAD
 .contact-section { position: relative; border-top: 1px solid #1f1f26; background: var(--page-material); }
-=======
-.contact-section { position: relative; border-top: 1px solid #1f1f26; background: radial-gradient(ellipse at 85% 20%, #d719201f, transparent 42%), radial-gradient(ellipse at 15% 80%, #d7192014, transparent 45%), #070709; }
->>>>>>> master
 .mongkol-contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .contact-card { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 240px; padding: 28px; border: 1px solid #ffffff1a; border-radius: 20px; background: linear-gradient(145deg, #181820b8 0%, #101016cf 100%); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); box-shadow: 0 20px 46px #00000073, inset 0 1px 0 #ffffff1a; transition: transform .22s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease; }
 .contact-card:hover { transform: translateY(-4px); border-color: #d71920; background: linear-gradient(145deg, #1e181dc7 0%, #141218de 100%); box-shadow: 0 20px 44px #d7192026, inset 0 1px 0 #ffffff24; }
@@ -2612,11 +2471,7 @@ td small {
 @media (max-width: 620px) { .mongkol-contact-grid { grid-template-columns: 1fr; } }
 
 /* Unified Customer Frontend Theme — Fluent / Mica / Acrylic Transparency */
-<<<<<<< HEAD
 .customer-page { position: relative; isolation: isolate; min-height: calc(100vh - 160px); background: var(--page-material); color: #f4f4f5; }
-=======
-.customer-page { position: relative; isolation: isolate; min-height: calc(100vh - 160px); background: radial-gradient(ellipse at 16% 12%, #d7192029, transparent 42%), radial-gradient(ellipse at 86% 28%, #991b1b24, transparent 46%), radial-gradient(ellipse at 50% 88%, #d719201c, transparent 48%), #070709; color: #f4f4f5; }
->>>>>>> master
 .customer-hero { padding: 54px 0 36px; border-bottom: 1px solid #ffffff14; background: linear-gradient(180deg, #14141c80 0%, #09090db3 100%); backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%); }
 .customer-hero h1 { font-size: clamp(32px, 4.2vw, 52px); font-weight: 800; letter-spacing: -.035em; color: #ffffff; margin-top: 8px; text-shadow: 0 2px 12px #00000080; }
 .customer-hero p { color: #d4d4d8; margin-top: 8px; max-width: 62ch; }
@@ -2663,11 +2518,7 @@ td small {
 .event-detail-page { position: relative; isolation: isolate; }
 .event-detail-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .event-detail-backdrop img { object-fit: cover; object-position: center 20%; filter: blur(22px) saturate(150%); transform: scale(1.08); opacity: .52; }
-<<<<<<< HEAD
 .event-detail-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 24%, #1b151b33 0%, #1b151b94 68%, #1b151bcf 100%), linear-gradient(180deg, #1b151b4d 0%, #1b151b8c 55%, #1b151bcc 100%); }
-=======
-.event-detail-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 24%, #07070933 0%, #07070994 68%, #070709cf 100%), linear-gradient(180deg, #0707094d 0%, #0707098c 55%, #070709cc 100%); }
->>>>>>> master
 .event-detail-content { position: relative; }
 .event-cover-frame { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid #ffffff1c; background: #12121699; backdrop-filter: blur(20px); box-shadow: 0 22px 48px #0009; }
 .event-cover-frame .event-cover { margin-bottom: 0; height: 380px; border-radius: 0; transition: transform .5s ease; }
@@ -2688,8 +2539,6 @@ td small {
 .sale-window-box span { display: block; color: #ffffff; font-weight: 700; margin-bottom: 2px; }
 
 /* Customer Booking Floor Plan, Units, Tabs, Tickets & Booking List (Mica / Acrylic + Virgin Table Grid Design) */
-<<<<<<< HEAD
-=======
 .booking-ticket-list {
   list-style: none;
   margin: 0;
@@ -2722,7 +2571,6 @@ td small {
   font-variant-numeric: tabular-nums;
 }
 
->>>>>>> master
 .floorplan-card-head {
   gap: 14px;
   flex-wrap: wrap;
@@ -2840,7 +2688,6 @@ td small {
 }
 .venue-object[data-type="ZONE"],
 .customer-page .venue-object[data-type="ZONE"] {
-<<<<<<< HEAD
   background: linear-gradient(180deg, #163f2e 0%, #102e22 100%);
   border: 2px solid #22c55e;
   color: #ffffff;
@@ -2968,13 +2815,6 @@ button.venue-object.is-zone-tile:not(:disabled):hover {
   font-weight: 700;
   margin-top: 4px;
   cursor: pointer;
-=======
-  background: #ffffff05;
-  border: 1.5px dashed #52525b99;
-  color: #a1a1aa;
-  font-size: 11px;
-  font-weight: 700;
->>>>>>> master
 }
 .venue-object[data-type="ENTRANCE"],
 .venue-object[data-type="SERVICE"],
@@ -3237,11 +3077,7 @@ button.venue-object.is-zone-tile:not(:disabled):hover {
 .vticket-face { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; border: 1px solid #ffffff24; background: radial-gradient(ellipse at 85% 0%, #d719202e, transparent 52%), radial-gradient(ellipse at 10% 100%, #ffffff0d, transparent 45%), linear-gradient(135deg, #1818229e 0%, #0d0d14bd 100%); backdrop-filter: blur(32px) saturate(185%) brightness(1.05); -webkit-backdrop-filter: blur(32px) saturate(185%) brightness(1.05); box-shadow: 0 28px 60px #000000a6, inset 0 1px 0 #ffffff24; overflow: hidden; display: flex; flex-direction: column; }
 .vticket-face[aria-hidden="true"] { pointer-events: none; }
 .vticket-front { transform: rotateY(0deg) translateZ(1px); }
-<<<<<<< HEAD
 .vticket-face::before, .vticket-face::after { content: ""; position: absolute; top: 52%; width: 22px; height: 22px; border-radius: 50%; background: #1b151b; border: 1px solid #ffffff24; transform: translateY(-50%); pointer-events: none; z-index: 3; }
-=======
-.vticket-face::before, .vticket-face::after { content: ""; position: absolute; top: 52%; width: 22px; height: 22px; border-radius: 50%; background: #070709; border: 1px solid #ffffff24; transform: translateY(-50%); pointer-events: none; z-index: 3; }
->>>>>>> master
 .vticket-face::before { left: -12px; }
 .vticket-face::after { right: -12px; }
 .vticket-face.status-valid { border-top: 3px solid #d71920; }
@@ -3279,11 +3115,7 @@ button.venue-object.is-zone-tile:not(:disabled):hover {
 .vticket-front-footer .vticket-flip-btn, .vticket-back-footer .vticket-flip-btn { min-height: 40px; padding: 8px 18px; font-size: 12.5px; background: #d71920; color: #ffffff; border: 0; box-shadow: 0 10px 24px #d719204d; }
 .vticket-back-footer .vticket-staff-checkin-btn { background: #16a34a; box-shadow: 0 10px 24px #16a34a40; }
 .vticket-back-footer .vticket-staff-checkin-btn:hover { background: #15803d; }
-<<<<<<< HEAD
 .vticket-seal-Preview { display: inline-flex; align-items: center; gap: 8px; color: #e4e4e7; font-size: 13px; font-weight: 700; }
-=======
-.vticket-seal-Preview { display: inline-flex; align-items: center; gap: 8px; color: #e4e4e7; font-size: 13px; font-weight: 700; letter-spacing: .12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
->>>>>>> master
 .vticket-seal-Preview svg { color: #d71920; }
 
 .vticket-hologram-strip { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 22px; background: linear-gradient(90deg, #09090cb3 0%, #240c11cc 50%, #09090cb3 100%); border-top: 1px solid #ffffff1c; border-bottom: 1px solid #d7192066; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: .08em; flex-shrink: 0; }
@@ -3339,11 +3171,7 @@ button.venue-object.is-zone-tile:not(:disabled):hover {
 .vticket-landscape-rotator .vticket-card-3d { width: 100%; height: 100%; min-height: 0; }
 .vticket-landscape-hint { margin: 0; color: #d4d4d8; font-size: 12px; text-align: center; max-width: 92vw; line-height: 1.4; }
 .admin-image-field { min-width: 0; }
-<<<<<<< HEAD
 .admin-image-preview { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 240px; aspect-ratio: 5 / 6; overflow: hidden; border: 1px solid #35353D; border-radius: 10px; background: #0B0B0F; }
-=======
-.admin-image-preview { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 240px; aspect-ratio: 2 / 3; overflow: hidden; border: 1px solid #35353D; border-radius: 10px; background: #0B0B0F; }
->>>>>>> master
 .admin-image-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .admin-image-preview > span { padding: 16px; text-align: center; }
 .admin-image-preview.is-logo { max-width: 360px; aspect-ratio: 3 / 1; }
@@ -3380,11 +3208,7 @@ main#main-content {
   border-top: 1px solid #ffffff2e;
   background:
     radial-gradient(ellipse at 18% 0%, #d719202b, transparent 52%),
-<<<<<<< HEAD
     linear-gradient(180deg, #20171e 0%, #18151c 100%);
-=======
-    linear-gradient(180deg, #0b0b10 0%, #050508 100%);
->>>>>>> master
   box-shadow: 0 -16px 40px #000000d9;
   padding: 58px 0 34px;
   color: #d4d4d8;
@@ -3397,11 +3221,7 @@ main#main-content {
 }
 .site-footer-grid {
   display: grid;
-<<<<<<< HEAD
   grid-template-columns: 1.55fr 1fr 1fr;
-=======
-  grid-template-columns: 1.55fr 1fr 1fr 1fr;
->>>>>>> master
   gap: 38px;
   align-items: start;
 }
@@ -4354,11 +4174,7 @@ main#main-content {
   .mongkol-hero .hero-content {
     height: auto;
     min-height: min(600px, 84svh);
-<<<<<<< HEAD
     padding-top: calc(var(--site-header-height) + 32px);
-=======
-    padding-top: 32px;
->>>>>>> master
     padding-bottom: 40px;
   }
   .event-cover-frame .event-cover {
@@ -4431,11 +4247,7 @@ main#main-content {
   .mongkol-hero .hero-content {
     height: auto;
     min-height: calc(100svh - 68px);
-<<<<<<< HEAD
     padding-top: calc(var(--site-header-height) + 24px);
-=======
-    padding-top: 24px;
->>>>>>> master
     padding-bottom: 28px;
   }
   .customer-page .section,
@@ -4446,7 +4258,6 @@ main#main-content {
     max-width: min(640px, calc(100vh * 1.42));
   }
 }
-<<<<<<< HEAD
 
 /* Shared typeface also applies to the pass rendered in a portal. */
 .vticket-wrapper, .vticket-landscape-overlay, .vticket-flip-btn { font-family: "Noto Sans Thai Variable", "Noto Sans Thai", sans-serif; }
@@ -4458,5 +4269,3 @@ main#main-content {
 .legal-content > .customer-card { margin-top: 20px; }
 
 .site-content { min-height: 100svh; }
-=======
->>>>>>> master

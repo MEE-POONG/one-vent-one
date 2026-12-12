@@ -252,17 +252,11 @@ async function resetPassword() {
     include: { accounts: { where: { providerId: "credential" } } },
   });
   if (!user) throw new Error("ไม่พบบัญชีนี้");
-<<<<<<< HEAD
-=======
-  if (!user.accounts.length)
-    throw new Error("บัญชีนี้ไม่ได้ใช้รหัสผ่าน (ไม่มี credential account)");
->>>>>>> master
   console.log(`บัญชี: ${user.name} <${user.email}>`);
   await confirm("ตั้งรหัสผ่านใหม่และออกจากระบบทุกอุปกรณ์ของบัญชีนี้?");
   const password = await readNewPassword(process.env.ADMIN_NEW_PASSWORD);
   const context = await auth.$context;
   const hash = await context.password.hash(password);
-<<<<<<< HEAD
   await prisma.$transaction(async (tx) => {
     await tx.account.upsert({
       where: {
@@ -279,10 +273,6 @@ async function resetPassword() {
       },
       update: { password: hash },
     });
-=======
-  await context.internalAdapter.updatePassword(user.id, hash);
-  await prisma.$transaction(async (tx) => {
->>>>>>> master
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.auditLog.create({
       data: {

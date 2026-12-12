@@ -3,16 +3,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-<<<<<<< HEAD
 import { authDestination } from "@/lib/auth-redirect";
-=======
->>>>>>> master
 import { isStaff, rolesOf } from "@/lib/roles";
 import { ErrorNotice, Field } from "@/components/ui";
 export function AuthForm({
   signup = false,
   returnTo,
-<<<<<<< HEAD
   googleEnabled = false,
   oauthError,
 }: {
@@ -33,14 +29,6 @@ export function AuthForm({
         )
       : null,
   );
-=======
-}: {
-  signup?: boolean;
-  returnTo?: string;
-}) {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
->>>>>>> master
   return (
     <div className="mongkol-page customer-page auth-page">
       <div className="auth-card customer-card">
@@ -53,7 +41,6 @@ export function AuthForm({
             ? "สร้างบัญชีเพื่อจองและเก็บบัตรของคุณในที่เดียว"
             : "เข้าสู่ระบบเพื่อจองบัตรและดูการจองของคุณ"}
         </p>
-<<<<<<< HEAD
         <ErrorNotice error={error} />
         <button
           className="google-sign-in button-wide"
@@ -129,17 +116,11 @@ export function AuthForm({
         <div className="auth-divider">
           <span>หรือใช้อีเมล</span>
         </div>
-=======
->>>>>>> master
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
-<<<<<<< HEAD
             setPending("email");
-=======
-            setPending(true);
->>>>>>> master
             setError(null);
             try {
               const credentials = {
@@ -163,29 +144,13 @@ export function AuthForm({
               const home = isStaff(rolesOf(result.data))
                 ? "/admin"
                 : "/account/bookings";
-<<<<<<< HEAD
               window.location.assign(authDestination(returnTo, home));
-=======
-              const destination = new URL(
-                returnTo || home,
-                window.location.origin,
-              );
-              window.location.assign(
-                destination.origin === window.location.origin
-                  ? destination.href
-                  : new URL("/account/bookings", window.location.origin).href,
-              );
->>>>>>> master
             } catch (error) {
               setError(
                 error instanceof Error ? error : new Error("ทำรายการไม่สำเร็จ"),
               );
             } finally {
-<<<<<<< HEAD
               setPending(null);
-=======
-              setPending(false);
->>>>>>> master
             }
           }}
         >
@@ -223,7 +188,6 @@ export function AuthForm({
             />
           </Field>
           {!signup ? (
-<<<<<<< HEAD
             <div
               style={{
                 display: "flex",
@@ -236,15 +200,10 @@ export function AuthForm({
                 href="/forgot-password"
                 style={{ fontSize: 13 }}
               >
-=======
-            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: -8 }}>
-              <Link className="text-link" href="/forgot-password" style={{ fontSize: 13 }}>
->>>>>>> master
                 ลืมรหัสผ่าน? กู้คืนด้วยอีเมล
               </Link>
             </div>
           ) : null}
-<<<<<<< HEAD
           <button
             className="mongkol-button button-wide"
             disabled={Boolean(pending)}
@@ -253,15 +212,6 @@ export function AuthForm({
             {pending === "email" ? (
               <LoaderCircle className="spinner" size={18} />
             ) : null}
-=======
-          <ErrorNotice error={error} />
-          <button
-            className="mongkol-button button-wide"
-            disabled={pending}
-            type="submit"
-          >
-            {pending ? <LoaderCircle className="spinner" size={18} /> : null}
->>>>>>> master
             {signup ? "สร้างบัญชี" : "เข้าสู่ระบบ"}
             <ArrowRight size={18} />
           </button>

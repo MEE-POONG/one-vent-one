@@ -7,7 +7,3 @@ export const GET = api(async (_request, context) => {
   const { token } = await context.params;
   return inspectTicketByToken(decodeURIComponent(token || ""));
 });
-<<<<<<< HEAD
-=======
-
->>>>>>> master

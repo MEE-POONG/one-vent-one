@@ -77,7 +77,6 @@ async function main() {
 
   const venueName = currentProfile?.displayName || "มงคลบาร์";
 
-<<<<<<< HEAD
   const superAdminEmail = (
     process.env.SUPER_ADMIN_EMAIL ||
     process.env.ADMIN_EMAIL ||
@@ -103,8 +102,6 @@ async function main() {
     });
   }
 
-=======
->>>>>>> master
   await upsertTableEvent(venueName, {
     slug: "mongkol-live-session",
     title: "MONGKOL LIVE SESSION",

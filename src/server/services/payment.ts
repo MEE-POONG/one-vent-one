@@ -24,11 +24,7 @@ export async function confirmDemoPayment(
     invariant(
       snapshot.paymentMode === "DEMO_QR",
       "INVALID_TRANSITION",
-<<<<<<< HEAD
       "รายการนี้ไม่รองรับการชำระเงินผ่าน QR Code อัตโนมัติ",
-=======
-      "รายการนี้ไม่ใช่การชำระเงินเดโม",
->>>>>>> master
     );
     // A retry with a new request key must not issue another set of tickets.
     if (booking.status === "CONFIRMED") return bookingResult(tx, id);
@@ -87,11 +83,7 @@ export async function confirmDemoPayment(
         action: "DEMO_PAYMENT_CONFIRMED",
         entity: "Booking",
         entityId: id,
-<<<<<<< HEAD
         reason: "ชำระเงินผ่าน QR Code สำเร็จ ระบบออกบัตรอัตโนมัติ",
-=======
-        reason: "จำลองชำระเงินสำเร็จ ไม่มีการรับเงินจริง",
->>>>>>> master
         changes: { simulatedAmountSatang: booking.totalSatang },
       },
     });
@@ -113,15 +105,12 @@ export async function submitPayment(
     async (tx) => {
       const now = new Date();
       const booking = await ownedBooking(tx, actor, id);
-<<<<<<< HEAD
-=======
       const snapshot = booking.snapshot as { paymentMode?: string };
       invariant(
         snapshot.paymentMode !== "ME_COIN",
         "INVALID_TRANSITION",
         "รายการนี้ชำระผ่าน Me-Coin",
       );
->>>>>>> master
       invariant(
         ["PENDING_PAYMENT", "ACTION_REQUIRED"].includes(booking.status),
         booking.status === "EXPIRED" ? "HOLD_EXPIRED" : "INVALID_TRANSITION",

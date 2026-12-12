@@ -37,12 +37,8 @@ test(
       recordLateReceipt,
       confirmDemoPayment,
     } = await import("../src/server/services/payment");
-<<<<<<< HEAD
     const { getTickets, inspectTicketByToken } =
       await import("../src/server/services/ticket");
-=======
-    const { getTickets } = await import("../src/server/services/ticket");
->>>>>>> master
     const { checkIn } = await import("../src/server/services/checkin");
     const { uploadEvidence, privateAsset } =
       await import("../src/server/storage");
@@ -292,17 +288,11 @@ test(
         assert.ok(results.every((result) => result.status === "CONFIRMED"));
         assert.equal(results[0].verifiedAmountSatang, 0);
         assert.equal(results[0].payments.length, 0);
-<<<<<<< HEAD
-        assert.equal(
-          (await getTickets(customer, booking.id)).tickets.length,
-          3,
-=======
         const passes = (await getTickets(customer, booking.id)).tickets;
-        assert.equal(passes.length, 2);
+        assert.equal(passes.length, 3);
         assert.equal(
           passes.reduce((total, pass) => total + pass.totalAdmissions, 0),
           6,
->>>>>>> master
         );
         assert.equal(
           (
@@ -714,11 +704,7 @@ test(
       },
     );
     await t.test(
-<<<<<<< HEAD
       "approval creates one table pass; concurrent check-in admits exactly its four guests",
-=======
-      "approval issues one four-person table pass and check-in enforces its capacity",
->>>>>>> master
       async () => {
         const f = await fixture();
         const { booking } = await pendingReview(f);
@@ -727,10 +713,7 @@ test(
         await approve(booking, approvalKey);
         const tickets = (await getTickets(customer, booking.id)).tickets;
         assert.equal(tickets.length, 1);
-<<<<<<< HEAD
-=======
         assert.equal(tickets[0].totalAdmissions, 4);
->>>>>>> master
         assert.equal(
           (await getTickets(customer, booking.id)).tickets[0].token,
           tickets[0].token,
@@ -742,18 +725,6 @@ test(
           1,
         );
         const gate = staff;
-<<<<<<< HEAD
-        const results = await Promise.allSettled(
-          Array.from({ length: 8 }, () =>
-            checkIn(
-              gate,
-              { eventId: f.event.id, token: tickets[0].token! },
-              key(),
-            ),
-          ),
-        );
-        assert.equal(results.filter((r) => r.status === "fulfilled").length, 4);
-=======
         const retryKey = key();
         const input = { eventId: f.event.id, token: tickets[0].token! };
         const first = await checkIn(gate, input, retryKey);
@@ -766,28 +737,32 @@ test(
           results.filter((result) => result.status === "fulfilled").length,
           3,
         );
->>>>>>> master
         assert.equal(
           await prisma.checkInLog.count({
             where: { ticketId: tickets[0].id, result: "ACCEPTED" },
           }),
           4,
         );
-<<<<<<< HEAD
-        const retryKey = key();
+        const nextRetryKey = key();
         const next = await fixture();
         const nextBooking = await pendingReview(next);
         await approve(nextBooking.booking);
         const nextTicket = (await getTickets(customer, nextBooking.booking.id))
           .tickets[0];
-        const input = { eventId: next.event.id, token: nextTicket.token! };
-        const first = await checkIn(gate, input, retryKey);
-        assert.deepEqual(await checkIn(gate, input, retryKey), first);
+        const nextInput = {
+          eventId: next.event.id,
+          token: nextTicket.token!,
+        };
+        const nextFirst = await checkIn(gate, nextInput, nextRetryKey);
+        assert.deepEqual(
+          await checkIn(gate, nextInput, nextRetryKey),
+          nextFirst,
+        );
         assert.equal(
           (await inspectTicketByToken(nextTicket.token!)).canCheckIn,
           true,
         );
-        assert.equal(first.checkedInCount, 1);
+        assert.equal(nextFirst.checkedInCount, 1);
         assert.equal(
           await prisma.checkInLog.count({
             where: { ticketId: nextTicket.id, result: "ACCEPTED" },
@@ -804,7 +779,7 @@ test(
         ]) {
           await prisma.event.update({ where: { id: next.event.id }, data });
           await assert.rejects(
-            checkIn(gate, input, key()),
+            checkIn(gate, nextInput, key()),
             isError("TICKET_REVOKED"),
           );
           assert.equal(
@@ -812,8 +787,6 @@ test(
             false,
           );
         }
-=======
->>>>>>> master
       },
     );
     await t.test(
@@ -836,11 +809,7 @@ test(
         assert.ok(["CONFIRMED", "REJECTED"].includes(current.status));
         assert.equal(
           await prisma.ticket.count({ where: { bookingId: booking.id } }),
-<<<<<<< HEAD
-          current.status === "CONFIRMED" ? 4 : 0,
-=======
           current.status === "CONFIRMED" ? current.items.length : 0,
->>>>>>> master
         );
       },
     );
@@ -1026,15 +995,11 @@ test(
         assert.equal(pool.held, 0);
         booking = await approve(booking);
         const tickets = (await getTickets(customer, booking.id)).tickets;
-<<<<<<< HEAD
         assert.equal(tickets.length, 4);
-=======
-        assert.equal(tickets.length, 3);
         assert.equal(
           tickets.reduce((total, ticket) => total + ticket.totalAdmissions, 0),
           4,
         );
->>>>>>> master
         pool = await prisma.capacityPool.findUniqueOrThrow({
           where: { id: f.pool.id },
         });
@@ -1110,8 +1075,6 @@ test(
         );
       },
     );
-<<<<<<< HEAD
-=======
     await t.test(
       "Me-Coin reserves payable bookings and issues tickets once after verification",
       async (testContext) => {
@@ -1306,6 +1269,5 @@ test(
         );
       },
     );
->>>>>>> master
   },
 );

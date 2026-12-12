@@ -147,7 +147,3 @@ export function WordGridPicker({
     </div>
   );
 }
-<<<<<<< HEAD
-=======
-
->>>>>>> master

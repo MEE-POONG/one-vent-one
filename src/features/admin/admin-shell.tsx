@@ -7,10 +7,7 @@ import {
   LayoutDashboard,
   ScanLine,
   Settings2,
-<<<<<<< HEAD
   Contact,
-=======
->>>>>>> master
   Users,
   History,
   ChartNoAxesCombined,
@@ -66,15 +63,12 @@ const nav = [
     roles: OWNER,
   },
   {
-<<<<<<< HEAD
     href: "/admin/contact",
     label: "โซเชียลและช่องทางติดต่อ",
     icon: Contact,
     roles: OWNER,
   },
   {
-=======
->>>>>>> master
     href: "/admin/audit",
     label: "ประวัติการทำรายการ",
     icon: History,

@@ -12,7 +12,6 @@ type CountdownState = {
   seconds: number;
 };
 
-<<<<<<< HEAD
 function computeCountdown(
   startsAt: string,
   endsAt?: string,
@@ -28,14 +27,10 @@ function computeCountdown(
       seconds: 0,
     };
   }
-=======
-function computeCountdown(startsAt: string, endsAt?: string): CountdownState {
->>>>>>> master
   const now = Date.now();
   const startMs = Date.parse(startsAt);
   const endMs = endsAt ? Date.parse(endsAt) : NaN;
 
-<<<<<<< HEAD
   if (!Number.isNaN(endMs) && now >= endMs) {
     return {
       ready: true,
@@ -47,8 +42,6 @@ function computeCountdown(startsAt: string, endsAt?: string): CountdownState {
     };
   }
 
-=======
->>>>>>> master
   if (Number.isNaN(startMs)) {
     return {
       ready: true,
@@ -92,7 +85,6 @@ function computeCountdown(startsAt: string, endsAt?: string): CountdownState {
 export function EventCountdown({
   startsAt,
   endsAt,
-<<<<<<< HEAD
   eventStatus,
 }: {
   startsAt: string;
@@ -102,15 +94,6 @@ export function EventCountdown({
   const [state, setState] = useState<CountdownState>({
     ready: eventStatus === "COMPLETED",
     status: eventStatus === "COMPLETED" ? "ended" : "upcoming",
-=======
-}: {
-  startsAt: string;
-  endsAt?: string;
-}) {
-  const [state, setState] = useState<CountdownState>({
-    ready: false,
-    status: "upcoming",
->>>>>>> master
     days: 0,
     hours: 0,
     minutes: 0,
@@ -118,7 +101,6 @@ export function EventCountdown({
   });
 
   useEffect(() => {
-<<<<<<< HEAD
     const tick = () =>
       setState(computeCountdown(startsAt, endsAt, eventStatus));
     tick();
@@ -128,15 +110,6 @@ export function EventCountdown({
 
   const pad = (value: number) => String(value).padStart(2, "0");
   const isEnded = state.ready && state.status === "ended";
-=======
-    const tick = () => setState(computeCountdown(startsAt, endsAt));
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-  }, [startsAt, endsAt]);
-
-  const pad = (value: number) => String(value).padStart(2, "0");
->>>>>>> master
 
   return (
     <section
@@ -146,31 +119,19 @@ export function EventCountdown({
       <div className="event-countdown-head">
         <div>
           <div className="section-kicker">
-<<<<<<< HEAD
             <span /> {isEnded ? "EVENT ENDED" : "SHOWTIME COUNTDOWN"}
           </div>
           <h2>
             {isEnded ? "อีเวนต์นี้จบแล้ว" : "นับถอยหลังสู่เวลาเริ่มการแสดง"}
           </h2>
-=======
-            <span /> SHOWTIME COUNTDOWN
-          </div>
-          <h2>นับถอยหลังสู่เวลาเริ่มการแสดง</h2>
->>>>>>> master
         </div>
         {state.ready && state.status === "live" ? (
           <span className="event-countdown-badge is-live">
             <Flame size={15} /> กำลังทำการแสดง
           </span>
-<<<<<<< HEAD
         ) : isEnded ? (
           <span className="event-countdown-badge is-ended">
             <CheckCircle2 size={15} /> อีเวนต์นี้จบแล้ว
-=======
-        ) : state.ready && state.status === "ended" ? (
-          <span className="event-countdown-badge is-ended">
-            <CheckCircle2 size={15} /> จบการแสดงแล้ว
->>>>>>> master
           </span>
         ) : (
           <span className="event-countdown-badge">
@@ -179,7 +140,6 @@ export function EventCountdown({
         )}
       </div>
 
-<<<<<<< HEAD
       {isEnded ? (
         <div
           className="notice"
@@ -229,40 +189,3 @@ export function EventCountdown({
     </section>
   );
 }
-=======
-      <div className="event-countdown-grid" role="timer" aria-live="off">
-        <div className="event-countdown-unit">
-          <strong>{state.ready ? pad(state.days) : "--"}</strong>
-          <span>วัน</span>
-          <small>DAYS</small>
-        </div>
-        <div className="event-countdown-sep" aria-hidden="true">
-          :
-        </div>
-        <div className="event-countdown-unit">
-          <strong>{state.ready ? pad(state.hours) : "--"}</strong>
-          <span>ชั่วโมง</span>
-          <small>HOURS</small>
-        </div>
-        <div className="event-countdown-sep" aria-hidden="true">
-          :
-        </div>
-        <div className="event-countdown-unit">
-          <strong>{state.ready ? pad(state.minutes) : "--"}</strong>
-          <span>นาที</span>
-          <small>MINUTES</small>
-        </div>
-        <div className="event-countdown-sep" aria-hidden="true">
-          :
-        </div>
-        <div className="event-countdown-unit is-seconds">
-          <strong>{state.ready ? pad(state.seconds) : "--"}</strong>
-          <span>วินาที</span>
-          <small>SECONDS</small>
-        </div>
-      </div>
-    </section>
-  );
-}
-
->>>>>>> master

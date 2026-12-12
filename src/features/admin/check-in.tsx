@@ -48,12 +48,8 @@ function parseScannedTokenOrCode(raw: string): string | null {
 export function CheckInDesk() {
   const [page, setPage] = useState(1);
   const events = useResource<PageData<EventData>>(
-<<<<<<< HEAD
     `/api/admin/events?checkIn=true&page=${page}&pageSize=50`,
     15000,
-=======
-    `/api/admin/events?page=${page}&pageSize=50`,
->>>>>>> master
   );
   const mutation = useMutation();
   const [selectedEventId, setSelectedEventId] = useState("");
@@ -78,13 +74,9 @@ export function CheckInDesk() {
     return pub?.id || items[0]?.id || "";
   }, [events.data]);
 
-<<<<<<< HEAD
   const eventId = events.data?.items.some((e) => e.id === selectedEventId)
     ? selectedEventId
     : defaultEventId;
-=======
-  const eventId = selectedEventId || defaultEventId;
->>>>>>> master
 
   useEffect(() => {
     disposed.current = false;
@@ -200,11 +192,7 @@ export function CheckInDesk() {
     <>
       <PageHeading
         title="ตรวจบัตรเข้างาน (สแกน QR / กรอกรหัสบัตร 8 หลัก)"
-<<<<<<< HEAD
         description="เลือกได้เฉพาะอีเวนต์ที่ยังอยู่ในช่วงเปิดขาย สแกน QR Code หรือกรอกรหัสจากหลังบัตรเพื่อยืนยันเข้างานครั้งละ 1 ท่านตามจำนวนสิทธิ์ของบัตร"
-=======
-        description="1 โต๊ะใช้บัตรใบเดียวร่วมกันได้ตามจำนวนที่นั่งในโต๊ะ สแกน QR Code หรือกรอกรหัส 8 หลักจากหลังบัตรเพื่อยืนยันเข้างานทีละ 1 ท่านจนครบจำนวนที่นั่งในโต๊ะ"
->>>>>>> master
       />
       <ErrorNotice error={events.error} retry={events.reload} />
       {events.loading ? (
@@ -236,16 +224,10 @@ export function CheckInDesk() {
             <ScanLine size={20} />
             <p>
               <strong>วิธีตรวจเข้างาน:</strong> เลือกสแกน QR Code จากหลังบัตร
-<<<<<<< HEAD
               หรือกรอก<strong>รหัสบัตร 8 หลัก</strong> (เช่น{" "}
               <code>MK001482</code> = 2 ตัวอักษร + เลขโต๊ะ 3 หลัก + เลขสุ่ม 3
               หลัก) การกดยืนยัน 1 ครั้งจะนับผู้เข้างาน 1 ท่าน
               จนครบจำนวนที่นั่งในโต๊ะ
-=======
-              หรือกรอก<strong>รหัสบัตร 8 หลัก</strong> (เช่น <code>MK001482</code>{" "}
-              = 2 ตัวอักษร + เลขโต๊ะ 3 หลัก + เลขสุ่ม 3 หลัก)
-              การกดยืนยัน 1 ครั้งจะนับผู้เข้างาน 1 ท่าน จนครบจำนวนที่นั่งในโต๊ะ
->>>>>>> master
             </p>
           </div>
           <div
@@ -330,12 +312,8 @@ export function CheckInDesk() {
                   <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <CheckCircle2 size={22} />
                     <span>
-<<<<<<< HEAD
                       ยืนยันเข้างานสำเร็จ · {result.itemLabel} (รหัส{" "}
                       {result.ticketCode})
-=======
-                      ยืนยันเข้างานสำเร็จ · {result.itemLabel} (รหัส {result.ticketCode})
->>>>>>> master
                     </span>
                   </h3>
                   <p style={{ marginTop: 4 }}>
