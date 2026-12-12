@@ -1,15 +1,15 @@
-FROM node:22-bookworm AS builder
+FROM node:24-bookworm AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm install --no-audit --no-fund
 COPY . .
 RUN npm run build
 
 FROM builder AS migrator
 CMD ["npm", "run", "db:push", "--", "--skip-generate"]
 
-FROM node:22-bookworm AS runner
+FROM node:24-bookworm AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 STORAGE_DIRECTORY=/app/data/uploads STORAGE_PERSISTENT=true
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
